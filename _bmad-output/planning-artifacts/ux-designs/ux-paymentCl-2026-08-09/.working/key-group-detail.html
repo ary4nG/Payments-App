@@ -1,0 +1,149 @@
+<title>Key Screen — Group Detail</title>
+<style>
+  /*
+    Governs: EXPERIENCE.md Information Architecture — "Group detail" surface (member
+    list, aggregate net balance per member, Events, Create Event entry point).
+    EXPERIENCE.md Component Patterns — "Balance row" (flat list row, hairline divider,
+    status via typography not badge), "Group 'Settle up' action" (on-demand reveal of
+    Group-aggregate transfer pairs, everyday view stays a per-member net row).
+    EXPERIENCE.md Key Flow UJ-4 (Rahul checks his overall tab with a friend group) —
+    steps 2-5: land on Group detail, aggregate net number is the headline, per-member
+    rows below, Events list drill-down, "Settle up" reveals transfer pairs.
+    DESIGN.md Components: List row, Section label, Primary button (Settle up),
+    Event status header pattern reused for each Event row (Open / Closed by X).
+  */
+  :root{
+    --bg:#FBF6F0; --surface:#FFFFFF; --border:#E8DCCE;
+    --text:#2B211A; --text2:#7A6A5C;
+    --accent:#C2542D; --success:#4C8B5A; --warning:#C98A2C; --danger:#B34038;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; padding:40px 0 80px; background:#e9e2d8;
+    font-family:-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+    display:flex; justify-content:center;
+  }
+  .phone{ width:390px; background:var(--bg); color:var(--text); border:1px solid var(--border); min-height:760px; }
+
+  .topbar{ padding:28px 24px 0; }
+  .back{ font-size:12px; color:var(--text2); }
+  .h1{ font-family:Georgia, 'Iowan Old Style', 'Times New Roman', serif; font-size:22px; font-weight:400; line-height:1.35; margin:10px 0 2px; }
+  .meta{ font-size:12.5px; color:var(--text2); }
+
+  .headline{ padding:18px 24px 0; }
+  .headline-label{ font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--text2); }
+  .headline-amt{ font-family:Georgia, 'Iowan Old Style', 'Times New Roman', serif; font-size:29px; font-weight:400; margin-top:6px; }
+  .headline-amt.owed{ color:var(--success); }
+  .headline-sub{ font-size:12.5px; color:var(--text2); margin-top:4px; }
+
+  .section-label{ font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--text2); margin:28px 24px 0; }
+
+  .rows{ margin:0 24px; }
+  .row{
+    padding:18px 0; border-bottom:1px solid var(--border);
+    display:flex; justify-content:space-between; align-items:center; gap:12px;
+  }
+  .name{ font-family:Georgia, 'Iowan Old Style', 'Times New Roman', serif; font-size:17.5px; }
+  .rmeta{ font-size:11.5px; color:var(--text2); margin-top:3px; }
+  .amt{ text-align:right; white-space:nowrap; }
+  .amt .num{ font-family:Georgia, 'Iowan Old Style', 'Times New Roman', serif; font-size:17px; font-weight:600; }
+  .amt .lbl{ display:block; font-size:10.5px; margin-top:3px; letter-spacing:.03em; }
+
+  .owed .num{ color:var(--success); }
+  .owed .lbl{ color:var(--success); text-decoration:underline; text-decoration-color:var(--success); text-underline-offset:3px; }
+  .owe .num{ color:var(--danger); }
+  .owe .lbl{ color:var(--danger); text-decoration:underline; text-decoration-color:var(--danger); text-underline-offset:3px; }
+  .settled .num{ color:var(--text2); font-weight:400; }
+  .settled .lbl{ color:var(--text2); font-style:italic; }
+  .settled .name{ color:var(--text2); }
+
+  /* Event rows — status as fact text, not colored pill */
+  .event-row{
+    padding:18px 0; border-bottom:1px solid var(--border);
+    display:flex; justify-content:space-between; align-items:baseline; gap:12px;
+  }
+  .event-name{ font-family:Georgia, 'Iowan Old Style', 'Times New Roman', serif; font-size:17.5px; }
+  .event-status{ font-size:11.5px; color:var(--text2); margin-top:3px; }
+  .event-status.open{ color:var(--accent); font-weight:600; }
+  .event-status.closed{ color:var(--text2); font-style:italic; }
+  .event-amt{ font-family:Georgia, 'Iowan Old Style', 'Times New Roman', serif; font-size:15px; font-weight:600; color:var(--text2); white-space:nowrap; }
+
+  .cta-row{ margin:30px 24px 26px; }
+  .btn-primary{
+    background:var(--accent); color:#fff; text-align:center; padding:15px; border-radius:5px 18px 5px 18px;
+    font-size:13.5px; font-weight:700; letter-spacing:.02em; cursor:pointer; box-shadow:0 2px 0 rgba(43,33,26,.14);
+  }
+</style>
+
+<div class="phone">
+  <div class="topbar">
+    <div class="back">&larr; Groups</div>
+    <div class="h1">Goa Trip Crew</div>
+    <div class="meta">4 people</div>
+  </div>
+
+  <div class="headline">
+    <div class="headline-label">Group net balance</div>
+    <div class="headline-amt owed">You're owed ₹690</div>
+    <div class="headline-sub">Across every event with this group</div>
+  </div>
+
+  <div class="section-label">Members</div>
+  <div class="rows">
+    <div class="row settled">
+      <div>
+        <div class="name">Ary (you)</div>
+        <div class="rmeta">Group creator</div>
+      </div>
+      <div class="amt settled"><span class="num">&mdash;</span></div>
+    </div>
+    <div class="row owed">
+      <div>
+        <div class="name">Priya</div>
+        <div class="rmeta">Joined Jul 2026</div>
+      </div>
+      <div class="amt owed"><span class="num">₹430</span><span class="lbl">owes you</span></div>
+    </div>
+    <div class="row owe">
+      <div>
+        <div class="name">Rohan</div>
+        <div class="rmeta">Joined Jul 2026</div>
+      </div>
+      <div class="amt owe"><span class="num">₹90</span><span class="lbl">you owe</span></div>
+    </div>
+    <div class="row owed">
+      <div>
+        <div class="name">Sana</div>
+        <div class="rmeta">Joined Jul 2026</div>
+      </div>
+      <div class="amt owed"><span class="num">₹350</span><span class="lbl">owes you</span></div>
+    </div>
+  </div>
+
+  <div class="section-label">Events</div>
+  <div class="rows">
+    <div class="event-row">
+      <div>
+        <div class="event-name">Goa Dinner</div>
+        <div class="event-status open">Open</div>
+      </div>
+      <div class="event-amt">₹3,388</div>
+    </div>
+    <div class="event-row">
+      <div>
+        <div class="event-name">Beach Shack Drinks</div>
+        <div class="event-status closed">Closed by Ary on Aug 3</div>
+      </div>
+      <div class="event-amt">₹1,240</div>
+    </div>
+    <div class="event-row" style="border-bottom:none;">
+      <div>
+        <div class="event-name">Scooter Rentals</div>
+        <div class="event-status closed">Closed by Priya on Jul 29</div>
+      </div>
+      <div class="event-amt">₹2,000</div>
+    </div>
+  </div>
+
+  <div class="cta-row"><div class="btn-primary">Settle up</div></div>
+</div>

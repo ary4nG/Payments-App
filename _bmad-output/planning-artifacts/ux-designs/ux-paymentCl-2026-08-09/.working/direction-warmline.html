@@ -1,0 +1,210 @@
+<title>Direction: Warmline</title>
+<style>
+  :root{
+    --bg:#FBF6F0; --surface:#FFFFFF; --border:#E8DCCE;
+    --text:#2B211A; --text2:#7A6A5C;
+    --accent:#C2542D; --success:#4C8B5A; --warning:#C98A2C; --danger:#B34038;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; padding:40px 20px 80px; background:var(--bg); color:var(--text);
+    font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    display:flex; flex-direction:column; align-items:center; gap:56px;
+  }
+  .rationale{ max-width:640px; font-size:14px; line-height:1.7; color:var(--text2); border-left:2px solid var(--accent); padding:4px 0 4px 18px; }
+  .rationale b{ color:var(--text); }
+  .frame-label{ font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--text2); margin-bottom:10px; width:390px; }
+  .phone{ width:390px; background:var(--bg); border:1px solid var(--border); min-height:700px; }
+
+  .hero-head{ padding:26px 20px 8px; }
+  .wave{ font-size:22px; }
+  .h1{ font-size:26px; font-weight:800; letter-spacing:-.02em; margin:4px 0 10px; }
+  .net-strip{ display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text2); }
+  .net-strip svg{ flex-shrink:0; }
+
+  .list{ padding:6px 16px 0; }
+  .card{
+    background:var(--surface); border:1px solid var(--border); border-radius:14px;
+    padding:16px; margin-bottom:12px; display:flex; align-items:center; gap:12px;
+  }
+  .glyph-wrap{ width:44px; height:44px; flex-shrink:0; }
+  .cbody{ flex:1; min-width:0; }
+  .cname{ font-size:15.5px; font-weight:700; }
+  .cmeta{ font-size:11.5px; color:var(--text2); margin-top:2px; }
+  .camt{ text-align:right; flex-shrink:0; }
+  .camt .n{ font-size:16px; font-weight:800; }
+  .camt .t{ font-size:10.5px; font-weight:600; margin-top:2px; }
+  .owed .n, .owed .t{ color:var(--success); }
+  .owe .n, .owe .t{ color:var(--danger); }
+  .settled .n, .settled .t{ color:var(--text2); }
+  .settled .cname{ color:var(--text2); }
+
+  .section-title{ font-size:12px; font-weight:700; color:var(--text2); margin:20px 16px 10px; letter-spacing:.02em; }
+
+  .fab-row{ padding:6px 16px 22px; }
+  .fab{
+    background:var(--accent); color:#fff; text-align:center; padding:14px; border-radius:14px;
+    font-size:14px; font-weight:700; cursor:pointer;
+  }
+
+  .empty-card{ margin:16px; background:var(--surface); border:1px dashed var(--border); border-radius:16px; padding:36px 20px; text-align:center; }
+  .empty-card .et{ font-size:15px; font-weight:700; margin:12px 0 6px; }
+  .empty-card .es{ font-size:12px; color:var(--text2); line-height:1.6; max-width:260px; margin:0 auto 16px; }
+
+  /* Settlement */
+  .stop{ padding:22px 20px 4px; }
+  .sback{ font-size:12px; color:var(--text2); margin-bottom:14px; }
+  .samt-wrap{ display:flex; align-items:center; gap:12px; }
+  .samt-wrap .n{ font-size:32px; font-weight:800; color:var(--danger); }
+  .swho{ font-size:13.5px; color:var(--text2); margin-top:4px; }
+  .swho b{ color:var(--text); }
+
+  .qrcard{
+    margin:22px 20px; background:var(--surface); border:1px solid var(--border); border-radius:18px;
+    padding:22px; display:flex; flex-direction:column; align-items:center; gap:10px;
+  }
+  .qrcap{ font-size:11.5px; color:var(--text2); text-align:center; }
+
+  .apps{ display:flex; gap:10px; padding:0 20px; }
+  .app{ flex:1; background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:14px 6px; text-align:center; cursor:pointer; }
+  .app .mono{ width:38px; height:38px; margin:0 auto 8px; border-radius:11px; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; font-size:14px; }
+  .app .name{ font-size:11px; color:var(--text2); font-weight:600; }
+  .gpay .mono{ background:linear-gradient(135deg,#3a6b8a,#2c5670); }
+  .phonepe .mono{ background:linear-gradient(135deg,#6a3f9e,#4f2f78); }
+  .paytm .mono{ background:linear-gradient(135deg,#1f7ac9,#155a99); }
+
+  .markpaid{ margin:22px 20px; background:var(--success); color:#fff; text-align:center; padding:16px; border-radius:14px; font-size:14.5px; font-weight:800; cursor:pointer; }
+</style>
+
+<div class="rationale">
+  <b>Warmline / Character.</b> Small hand-styled SVG glyphs (an arrow-in-circle drawn with intentional imperfection, not a generic icon-font arrow) replace any badge, paired with rounded cards that stay visually soft but avoid the pill shape by keeping corners moderate and asymmetric weight in typography. The tone leans friendly and a little illustrative — like a shared trip diary — while still being legible and fast to scan.
+</div>
+
+<div>
+  <div class="frame-label">Hero — Home</div>
+  <div class="phone">
+    <div class="hero-head">
+      <div class="wave">Hey Ary 👋</div>
+      <div class="h1">Your groups</div>
+      <div class="net-strip">
+        <svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 2 C 5 4, 3 7, 8 14 C 13 7, 11 4, 8 2 Z" fill="none" stroke="#4C8B5A" stroke-width="1.4" stroke-linejoin="round"/></svg>
+        Overall, you're owed <b style="color:#4C8B5A">₹410</b>
+      </div>
+    </div>
+
+    <div class="list">
+      <div class="card owed">
+        <div class="glyph-wrap">
+          <svg width="44" height="44" viewBox="0 0 44 44">
+            <circle cx="22" cy="22" r="20" fill="#4C8B5A" opacity=".12"/>
+            <path d="M22 30 C 20 26 15 22 22 13 C 29 22 24 26 22 30 Z" fill="none" stroke="#4C8B5A" stroke-width="2" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="cbody">
+          <div class="cname">Weekend Trip</div>
+          <div class="cmeta">4 friends · active 2d ago</div>
+        </div>
+        <div class="camt"><div class="n">₹320</div><div class="t">you're owed</div></div>
+      </div>
+
+      <div class="card owe">
+        <div class="glyph-wrap">
+          <svg width="44" height="44" viewBox="0 0 44 44">
+            <circle cx="22" cy="22" r="20" fill="#B34038" opacity=".12"/>
+            <path d="M22 14 C 24 18 29 22 22 31 C 15 22 20 18 22 14 Z" fill="none" stroke="#B34038" stroke-width="2" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="cbody">
+          <div class="cname">Roommates</div>
+          <div class="cmeta">3 friends · active yesterday</div>
+        </div>
+        <div class="camt"><div class="n">₹150</div><div class="t">you owe</div></div>
+      </div>
+
+      <div class="card owed">
+        <div class="glyph-wrap">
+          <svg width="44" height="44" viewBox="0 0 44 44">
+            <circle cx="22" cy="22" r="20" fill="#4C8B5A" opacity=".12"/>
+            <path d="M22 30 C 20 26 15 22 22 13 C 29 22 24 26 22 30 Z" fill="none" stroke="#4C8B5A" stroke-width="2" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="cbody">
+          <div class="cname">Manali Trip</div>
+          <div class="cmeta">6 friends · active 5d ago</div>
+        </div>
+        <div class="camt"><div class="n">₹240</div><div class="t">you're owed</div></div>
+      </div>
+
+      <div class="card settled">
+        <div class="glyph-wrap">
+          <svg width="44" height="44" viewBox="0 0 44 44">
+            <circle cx="22" cy="22" r="20" fill="#7A6A5C" opacity=".1"/>
+            <path d="M14 22 L 20 28 L 30 16" fill="none" stroke="#7A6A5C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="cbody">
+          <div class="cname">Office Lunch Club</div>
+          <div class="cmeta">5 friends · settled 1w ago</div>
+        </div>
+        <div class="camt"><div class="n">₹0</div><div class="t">all settled</div></div>
+      </div>
+    </div>
+
+    <div class="fab-row"><div class="fab">+ Start a new group</div></div>
+  </div>
+</div>
+
+<div>
+  <div class="frame-label">Hero — Empty state</div>
+  <div class="phone" style="min-height:420px;">
+    <div class="hero-head">
+      <div class="wave">Hey Ary 👋</div>
+      <div class="h1">Your groups</div>
+    </div>
+    <div class="empty-card">
+      <svg width="52" height="52" viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" fill="none" stroke="#E8DCCE" stroke-width="2" stroke-dasharray="4 5"/><path d="M18 30 C 22 22 30 22 34 30" fill="none" stroke="#C2542D" stroke-width="2" stroke-linecap="round"/><circle cx="26" cy="20" r="4" fill="none" stroke="#C2542D" stroke-width="2"/></svg>
+      <div class="et">No groups yet</div>
+      <div class="es">Bring your friends in — split the next trip or dinner and settle it over UPI in a tap.</div>
+      <div class="fab" style="display:inline-block; padding:12px 20px;">+ Start a group</div>
+    </div>
+  </div>
+</div>
+
+<div>
+  <div class="frame-label">Settlement</div>
+  <div class="phone">
+    <div class="stop">
+      <div class="sback">&larr; Weekend Trip</div>
+      <div class="samt-wrap">
+        <svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="14" fill="#B34038" opacity=".12"/><path d="M15 9 C 17 13 21 17 15 24 C 9 17 13 13 15 9 Z" fill="none" stroke="#B34038" stroke-width="2" stroke-linejoin="round"/></svg>
+        <div class="n">₹847</div>
+      </div>
+      <div class="swho">You owe <b>Ary</b> for Goa Dinner</div>
+    </div>
+
+    <div class="qrcard">
+      <svg width="140" height="140" viewBox="0 0 140 140">
+        <rect width="140" height="140" rx="10" fill="#FBF6F0"/>
+        <g fill="#2B211A">
+          <rect x="10" y="10" width="28" height="28" rx="4"/><rect x="17" y="17" width="14" height="14" rx="2" fill="#FBF6F0"/>
+          <rect x="102" y="10" width="28" height="28" rx="4"/><rect x="109" y="17" width="14" height="14" rx="2" fill="#FBF6F0"/>
+          <rect x="10" y="102" width="28" height="28" rx="4"/><rect x="17" y="109" width="14" height="14" rx="2" fill="#FBF6F0"/>
+          <rect x="48" y="18" width="6" height="6" rx="1"/><rect x="62" y="18" width="6" height="6" rx="1"/><rect x="78" y="26" width="6" height="6" rx="1"/>
+          <rect x="52" y="42" width="6" height="6" rx="1"/><rect x="68" y="50" width="6" height="6" rx="1"/><rect x="86" y="40" width="6" height="6" rx="1"/>
+          <rect x="48" y="62" width="6" height="6" rx="1"/><rect x="98" y="62" width="6" height="6" rx="1"/><rect x="56" y="76" width="6" height="6" rx="1"/>
+          <rect x="76" y="86" width="6" height="6" rx="1"/><rect x="100" y="90" width="6" height="6" rx="1"/><rect x="48" y="96" width="6" height="6" rx="1"/>
+          <rect x="108" y="108" width="6" height="6" rx="1"/><rect x="122" y="94" width="6" height="6" rx="1"/><rect x="86" y="114" width="6" height="6" rx="1"/>
+        </g>
+      </svg>
+      <div class="qrcap">Scan with GPay, PhonePe or Paytm — amount fills in automatically</div>
+    </div>
+
+    <div class="apps">
+      <div class="app gpay"><div class="mono">G</div><div class="name">GPay</div></div>
+      <div class="app phonepe"><div class="mono">Pe</div><div class="name">PhonePe</div></div>
+      <div class="app paytm"><div class="mono">P</div><div class="name">Paytm</div></div>
+    </div>
+
+    <div class="markpaid">Mark as paid ✓</div>
+  </div>
+</div>

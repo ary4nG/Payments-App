@@ -1,0 +1,103 @@
+<title>Key Screen — Final Settle-Up</title>
+<style>
+  /*
+    Governs: EXPERIENCE.md Component Patterns — "Final settle-up view" (lists specific
+    transfer pairs computed by the Net Settlement Engine's minimum-transfer result, not
+    just a net number per person; each row's action is role-based relative to the viewer —
+    "Pay via UPI" if the viewer owes, "Generate QR" if the viewer is owed, no button if
+    the viewer is neither party). Also "Event status header" (closed fact-state, not a pill).
+    EXPERIENCE.md State Patterns — "Event completed" (add-expense hidden, final settle-up
+    view shown to all participants).
+    EXPERIENCE.md Key Flow UJ-1 step 11 (Resolution — event closed, final settle-up
+    view computed and shown to everyone).
+    This mock is from Ary's viewpoint: he's owed by Priya and Rohan (Generate QR rows),
+    uninvolved in Sana→Priya (no-button informational row), and already settled himself.
+    DESIGN.md Components: List row (transfer-pair rows, hairline divider, no card),
+    Section label, Primary button (`{components.button-primary}` compact size) reused
+    per-row for both "Pay via UPI" and "Generate QR" actions — same shape/fill language,
+    mutually exclusive per row so no visual-hierarchy conflict.
+  */
+  :root{
+    --bg:#FBF6F0; --surface:#FFFFFF; --border:#E8DCCE;
+    --text:#2B211A; --text2:#7A6A5C;
+    --accent:#C2542D; --success:#4C8B5A; --warning:#C98A2C; --danger:#B34038;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; padding:40px 0 80px; background:#e9e2d8;
+    font-family:-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+    display:flex; justify-content:center;
+  }
+  .phone{ width:390px; background:var(--bg); color:var(--text); border:1px solid var(--border); min-height:700px; }
+
+  .topbar{ padding:28px 24px 0; }
+  .back{ font-size:12px; color:var(--text2); }
+  .h1{ font-family:Georgia, 'Iowan Old Style', 'Times New Roman', serif; font-size:22px; font-weight:400; line-height:1.35; margin:10px 0 2px; }
+  .status-line{ font-size:12.5px; color:var(--text2); }
+
+  .section-label{ font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--text2); margin:28px 24px 0; }
+
+  .transfers{ margin:0 24px; }
+  .tf-row{ padding:20px 0; border-bottom:1px solid var(--border); }
+  .tf-row:last-child{ border-bottom:none; }
+  .tf-top{ display:flex; justify-content:space-between; align-items:baseline; gap:12px; }
+  .tf-desc{ font-family:Georgia, 'Iowan Old Style', 'Times New Roman', serif; font-size:17.5px; line-height:1.3; }
+  .tf-desc .amt{ font-weight:600; }
+  .tf-note{ font-size:11.5px; color:var(--text2); margin-top:4px; }
+
+  .pay-btn{
+    margin-top:14px; display:inline-block; background:var(--accent); color:#fff;
+    padding:10px 18px; border-radius:4px 14px 4px 14px; font-size:12.5px; font-weight:700;
+    letter-spacing:.02em; cursor:pointer; box-shadow:0 2px 0 rgba(43,33,26,.14);
+  }
+
+  .settled-row{ padding:18px 0; display:flex; justify-content:space-between; align-items:center; }
+  .settled-row .name{ font-family:Georgia, 'Iowan Old Style', 'Times New Roman', serif; font-size:15.5px; color:var(--text2); }
+  .settled-row .lbl{ font-size:11.5px; color:var(--text2); font-style:italic; }
+
+  .summary{ margin:26px 24px 10px; padding-top:18px; border-top:1px solid var(--border); font-size:12px; color:var(--text2); line-height:1.6; }
+</style>
+
+<div class="phone">
+  <div class="topbar">
+    <div class="back">&larr; Goa Dinner</div>
+    <div class="h1">Settle up</div>
+    <div class="status-line">Closed by Ary on Aug 6 &middot; final transfers below</div>
+  </div>
+
+  <div class="section-label">Transfers</div>
+  <div class="transfers">
+    <div class="tf-row">
+      <div class="tf-top">
+        <div class="tf-desc">Priya pays Ary <span class="amt">₹847</span></div>
+      </div>
+      <div class="tf-note">Goa Dinner &middot; her share of the bill &middot; you're owed this</div>
+      <div class="pay-btn">Generate QR</div>
+    </div>
+
+    <div class="tf-row">
+      <div class="tf-top">
+        <div class="tf-desc">Rohan pays Ary <span class="amt">₹210</span></div>
+      </div>
+      <div class="tf-note">Goa Dinner &middot; his share of the bill &middot; you're owed this</div>
+      <div class="pay-btn">Generate QR</div>
+    </div>
+
+    <div class="tf-row">
+      <div class="tf-top">
+        <div class="tf-desc">Sana pays Priya <span class="amt">₹165</span></div>
+      </div>
+      <div class="tf-note">Goa Dinner &middot; her share of the bill &middot; not your transfer</div>
+    </div>
+  </div>
+
+  <div class="section-label">Settled</div>
+  <div class="transfers">
+    <div class="settled-row">
+      <div class="name">Ary</div>
+      <div class="lbl">no transfer needed</div>
+    </div>
+  </div>
+
+  <div class="summary">3 transfers settle this event in full. Amounts are computed for minimum transfers, not per-person totals.</div>
+</div>

@@ -1,0 +1,209 @@
+<title>Key Screen — Split by Items</title>
+<style>
+  /*
+    Governs: EXPERIENCE.md Component Patterns — "Item row" (name/amount text-field,
+    avatars, tap-to-toggle inclusion), "Item split-amount mode" (Evenly/Custom per item),
+    "Tax/charges block" (Evenly / Split by Contribution / Custom three-way choice).
+    Also EXPERIENCE.md Key Flow UJ-1 steps 4-8 (Split by Items entry, pizza custom-split
+    with mixed avatar inclusion, tax split by contribution).
+    DESIGN.md Components: text-field (item name/amount entry), avatar (included/excluded
+    tap-to-toggle states), Section label, Primary button (Save expense).
+    DESIGN.md Do's/Don'ts: no pill/badge for the mode toggle, square corners on
+    text-fields, asymmetric-radius module reserved for the Save action only.
+  */
+  :root{
+    --bg:#FBF6F0; --surface:#FFFFFF; --border:#E8DCCE;
+    --text:#2B211A; --text2:#7A6A5C;
+    --accent:#C2542D; --success:#4C8B5A; --warning:#C98A2C; --danger:#B34038;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; padding:40px 0 80px; background:#e9e2d8;
+    font-family:-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+    display:flex; justify-content:center;
+  }
+  .serif{ font-family:Georgia, 'Iowan Old Style', 'Times New Roman', serif; }
+  .phone{ width:390px; background:var(--bg); color:var(--text); border:1px solid var(--border); min-height:760px; }
+
+  .topbar{ padding:28px 24px 0; }
+  .back{ font-size:12px; color:var(--text2); }
+  .h1{ font-family:Georgia, 'Iowan Old Style', 'Times New Roman', serif; font-size:22px; font-weight:400; line-height:1.35; margin:10px 0 2px; }
+  .sub{ font-size:12.5px; color:var(--text2); }
+
+  .section-label{ font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--text2); margin:26px 24px 12px; }
+
+  .items{ margin:0 24px; }
+  .item-block{ padding:16px 0; border-bottom:1px solid var(--border); }
+
+  /* Text field — square corners, border->accent on focus (focus shown statically for demo) */
+  .field-row{ display:flex; gap:8px; margin-bottom:12px; }
+  .tf{
+    background:var(--surface); border:1px solid var(--border); border-radius:3px;
+    padding:12px 14px; font-size:12.5px; color:var(--text);
+  }
+  .tf-name{ flex:1; }
+  .tf-name .val{ font-family:Georgia, 'Iowan Old Style', 'Times New Roman', serif; font-size:15.5px; }
+  .tf-amount{ width:104px; text-align:right; }
+  .tf-amount .val{ font-family:Georgia, 'Iowan Old Style', 'Times New Roman', serif; font-size:15.5px; font-weight:600; }
+  .tf-amount .cur{ color:var(--text2); font-size:12.5px; margin-right:2px; }
+  .tf.focus{ border-color:var(--accent); }
+
+  /* Avatars — one place rounded.full is used */
+  .avatars{ display:flex; gap:10px; align-items:center; margin-bottom:10px; }
+  .av{
+    width:32px; height:32px; border-radius:9999px; display:flex; align-items:center; justify-content:center;
+    font-family:Georgia, 'Iowan Old Style', 'Times New Roman', serif; font-size:13px; font-weight:600;
+    color:var(--text); background:var(--surface);
+  }
+  .av.included{ border:2px solid var(--accent); opacity:1; }
+  .av.excluded{ border:1px solid var(--border); opacity:.45; }
+  .av-name{ font-size:10px; color:var(--text2); margin-top:3px; text-align:center; }
+  .av-wrap{ display:flex; flex-direction:column; align-items:center; }
+
+  /* Per-item split-mode toggle — two-way, plain text buttons, no pill fill */
+  .mode-toggle{ display:flex; gap:0; font-size:11.5px; font-weight:600; }
+  .mode-opt{ padding:5px 12px; color:var(--text2); border:1px solid var(--border); cursor:pointer; }
+  .mode-opt:first-child{ border-radius:3px 0 0 3px; }
+  .mode-opt:last-child{ border-radius:0 3px 3px 0; border-left:none; }
+  .mode-opt.active{ color:var(--accent); border-color:var(--accent); font-weight:700; }
+
+  .add-item-row{ padding:16px 0; }
+  .add-item{ font-size:12.5px; color:var(--accent); font-weight:600; cursor:pointer; }
+
+  /* Tax/charges block — token-less composition per DESIGN.md, built from existing tokens */
+  .tax-block{ margin:8px 24px 0; padding-top:20px; border-top:1px solid var(--border); }
+  .tax-head{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:14px; }
+  .tax-title{ font-family:Georgia, 'Iowan Old Style', 'Times New Roman', serif; font-size:17.5px; }
+  .tax-amount{ font-family:Georgia, 'Iowan Old Style', 'Times New Roman', serif; font-size:17px; font-weight:600; }
+  .tax-choices{ display:flex; flex-direction:column; gap:0; }
+  .tax-choice{
+    display:flex; justify-content:space-between; align-items:center; padding:14px 0;
+    border-bottom:1px solid var(--border); font-size:13px;
+  }
+  .tax-choice:last-child{ border-bottom:none; }
+  .tax-choice-label{ color:var(--text); }
+  .tax-choice-note{ font-size:11.5px; color:var(--text2); margin-top:2px; }
+  .radio{
+    width:16px; height:16px; border-radius:9999px; border:1.5px solid var(--border); flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .radio.selected{ border-color:var(--accent); }
+  .radio.selected::after{ content:""; width:8px; height:8px; border-radius:9999px; background:var(--accent); }
+
+  .cta-row{ margin:30px 24px 26px; }
+  .btn-primary{
+    background:var(--accent); color:#fff; text-align:center; padding:15px; border-radius:5px 18px 5px 18px;
+    font-size:13.5px; font-weight:700; letter-spacing:.02em; cursor:pointer; box-shadow:0 2px 0 rgba(43,33,26,.14);
+  }
+</style>
+
+<div class="phone">
+  <div class="topbar">
+    <div class="back">&larr; Goa Dinner</div>
+    <div class="h1">Split by items</div>
+    <div class="sub">Enter each item from the bill, then assign who shared it</div>
+  </div>
+
+  <div class="section-label">Items</div>
+  <div class="items">
+
+    <div class="item-block">
+      <div class="field-row">
+        <div class="tf tf-name"><div class="val">Butter Chicken</div></div>
+        <div class="tf tf-amount"><div class="val"><span class="cur">₹</span>480</div></div>
+      </div>
+      <div class="avatars">
+        <div class="av-wrap"><div class="av included">A</div><div class="av-name">Ary</div></div>
+        <div class="av-wrap"><div class="av included">P</div><div class="av-name">Priya</div></div>
+        <div class="av-wrap"><div class="av included">R</div><div class="av-name">Rohan</div></div>
+        <div class="av-wrap"><div class="av excluded">S</div><div class="av-name">Sana</div></div>
+      </div>
+      <div class="mode-toggle">
+        <div class="mode-opt active">Evenly</div>
+        <div class="mode-opt">Custom</div>
+      </div>
+    </div>
+
+    <div class="item-block">
+      <div class="field-row">
+        <div class="tf tf-name"><div class="val">Cheese Pizza</div></div>
+        <div class="tf tf-amount"><div class="val"><span class="cur">₹</span>680</div></div>
+      </div>
+      <div class="avatars">
+        <div class="av-wrap"><div class="av included">A</div><div class="av-name">Ary</div></div>
+        <div class="av-wrap"><div class="av excluded">P</div><div class="av-name">Priya</div></div>
+        <div class="av-wrap"><div class="av included">R</div><div class="av-name">Rohan</div></div>
+        <div class="av-wrap"><div class="av included">S</div><div class="av-name">Sana</div></div>
+      </div>
+      <div class="mode-toggle">
+        <div class="mode-opt">Evenly</div>
+        <div class="mode-opt active">Custom</div>
+      </div>
+      <div class="field-row" style="margin-top:12px;">
+        <div class="tf tf-name" style="flex:none; width:auto; padding:12px 14px;"><div class="val" style="font-family:-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; font-size:11.5px; color:var(--text2);">Ary</div></div>
+        <div class="tf tf-amount focus"><div class="val"><span class="cur">₹</span>300</div></div>
+      </div>
+      <div class="field-row">
+        <div class="tf tf-name" style="flex:none; width:auto; padding:12px 14px;"><div class="val" style="font-family:-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; font-size:11.5px; color:var(--text2);">Rohan</div></div>
+        <div class="tf tf-amount"><div class="val"><span class="cur">₹</span>220</div></div>
+      </div>
+      <div class="field-row">
+        <div class="tf tf-name" style="flex:none; width:auto; padding:12px 14px;"><div class="val" style="font-family:-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; font-size:11.5px; color:var(--text2);">Sana &middot; auto</div></div>
+        <div class="tf tf-amount" style="background:var(--bg);"><div class="val"><span class="cur">₹</span>160</div></div>
+      </div>
+    </div>
+
+    <div class="item-block" style="border-bottom:none;">
+      <div class="field-row">
+        <div class="tf tf-name"><div class="val">Cold Drinks</div></div>
+        <div class="tf tf-amount"><div class="val"><span class="cur">₹</span>340</div></div>
+      </div>
+      <div class="avatars">
+        <div class="av-wrap"><div class="av included">A</div><div class="av-name">Ary</div></div>
+        <div class="av-wrap"><div class="av included">P</div><div class="av-name">Priya</div></div>
+        <div class="av-wrap"><div class="av included">R</div><div class="av-name">Rohan</div></div>
+        <div class="av-wrap"><div class="av included">S</div><div class="av-name">Sana</div></div>
+      </div>
+      <div class="mode-toggle">
+        <div class="mode-opt active">Evenly</div>
+        <div class="mode-opt">Custom</div>
+      </div>
+    </div>
+
+    <div class="add-item-row">
+      <div class="add-item">+ Add item</div>
+    </div>
+  </div>
+
+  <div class="tax-block">
+    <div class="tax-head">
+      <div class="tax-title">Tax &amp; charges</div>
+      <div class="tax-amount">₹150</div>
+    </div>
+    <div class="tax-choices">
+      <div class="tax-choice">
+        <div>
+          <div class="tax-choice-label">Evenly</div>
+          <div class="tax-choice-note">Split equally across all 4 people</div>
+        </div>
+        <div class="radio"></div>
+      </div>
+      <div class="tax-choice">
+        <div>
+          <div class="tax-choice-label">Split by contribution</div>
+          <div class="tax-choice-note">Proportional to each person's item subtotal</div>
+        </div>
+        <div class="radio selected"></div>
+      </div>
+      <div class="tax-choice">
+        <div>
+          <div class="tax-choice-label">Custom</div>
+          <div class="tax-choice-note">Enter each person's share manually</div>
+        </div>
+        <div class="radio"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cta-row"><div class="btn-primary">Save expense</div></div>
+</div>

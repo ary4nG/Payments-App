@@ -1,0 +1,213 @@
+<title>Hybrid: Stamped Ledger</title>
+<style>
+  :root{
+    --bg:#FBF6F0; --surface:#FFFFFF; --border:#E8DCCE;
+    --text:#2B211A; --text2:#7A6A5C;
+    --accent:#C2542D; --success:#4C8B5A; --warning:#C98A2C; --danger:#B34038;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; padding:40px 20px 80px; background:var(--bg); color:var(--text);
+    font-family:Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+    display:flex; flex-direction:column; align-items:center; gap:56px;
+  }
+  .sans{ font-family:-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; }
+  .rationale{
+    max-width:640px; font-family:-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+    font-size:14px; line-height:1.7; color:var(--text2); border-left:2px solid var(--accent);
+    padding:4px 0 4px 18px;
+  }
+  .rationale b{ color:var(--text); font-weight:600; }
+  .frame-label{
+    font-family:-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+    font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--text2);
+    margin-bottom:10px; text-align:left; width:390px;
+  }
+  .phone{ width:390px; background:var(--surface); border:1px solid var(--border); min-height:700px; overflow:hidden; }
+
+  .topbar{ padding:28px 24px 0; }
+  .greeting{ font-family:-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; font-size:13px; color:var(--text2); }
+  .h1{ font-size:30px; margin:6px 0 2px; font-weight:400; letter-spacing:-.01em; }
+  .h1 em{ font-style:italic; color:var(--accent); }
+  .net{ font-family:-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; font-size:13px; color:var(--text2); margin-top:6px; }
+  .net b{ color:var(--success); font-weight:600; }
+
+  .section-title{
+    font-family:-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+    font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--text2);
+    margin:34px 24px 4px;
+  }
+
+  /* Rows stay flat, Editorial-style — only the amount becomes a small tactile "stamp" module */
+  .grouplist{ margin:0 24px; }
+  .row{
+    padding:18px 0; border-top:1px solid var(--border);
+    display:flex; justify-content:space-between; align-items:center; gap:12px;
+  }
+  .grouplist .row:last-child{ border-bottom:1px solid var(--border); }
+  .gname{ font-size:18px; }
+  .gmeta{ font-family:-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; font-size:12px; color:var(--text2); margin-top:4px;}
+
+  .stamp{
+    font-family:-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+    text-align:center; white-space:nowrap; padding:8px 14px; border-radius:3px 13px 3px 13px;
+    border:1px solid var(--border); background:var(--surface); box-shadow:0 2px 0 rgba(43,33,26,.05);
+  }
+  .stamp .num{ font-family:Georgia, 'Iowan Old Style', 'Times New Roman', serif; font-size:16px; font-weight:600; display:block; }
+  .stamp .lbl{ display:block; font-size:9.5px; margin-top:2px; letter-spacing:.04em; text-transform:uppercase; }
+
+  .owed{ border-color:var(--success); background:#4C8B5A0F; }
+  .owed .num, .owed .lbl{ color:var(--success); }
+  .owe{ border-color:var(--danger); background:#B340380F; }
+  .owe .num, .owe .lbl{ color:var(--danger); }
+  .settled{ opacity:.7; }
+  .settled .num{ color:var(--text2); font-weight:400; }
+  .settled .lbl{ color:var(--text2); font-style:italic; text-transform:none; }
+  .row.is-settled .gname{ color:var(--text2); }
+
+  .cta-row{ margin:30px 24px 28px; }
+  .btn-primary{
+    background:var(--accent); color:#fff; text-align:center; padding:15px; border-radius:5px 18px 5px 18px;
+    font-family:-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+    font-size:13.5px; font-weight:700; letter-spacing:.02em; cursor:pointer; box-shadow:0 2px 0 rgba(43,33,26,.14);
+  }
+
+  .empty-block{ margin:24px; padding:34px 4px; text-align:center; }
+  .empty-block .glyph{ font-size:28px; color:var(--border); margin-bottom:10px; }
+  .empty-block .et{ font-size:16px; margin-bottom:6px; }
+  .empty-block .es{ font-family:-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; font-size:12.5px; color:var(--text2); line-height:1.6; max-width:280px; margin:0 auto; }
+
+  .settle-top{ padding:26px 24px 0; }
+  .back{ font-family:-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; font-size:12px; color:var(--text2); }
+  .settle-h{ font-size:22px; margin:16px 0 4px; line-height:1.35; }
+  .settle-h b{ color:var(--danger); font-weight:600; }
+  .settle-sub{ font-family:-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; font-size:12.5px; color:var(--text2); }
+
+  .qr-wrap{
+    margin:26px 24px; padding:24px; background:var(--surface); border:1px solid var(--border);
+    border-radius:6px 22px 6px 22px; display:flex; flex-direction:column; align-items:center; gap:12px;
+  }
+  .qr-cap{ font-family:-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--text2); text-align:center; }
+
+  .apps{ margin:0 24px; display:flex; gap:12px; }
+  .app{
+    flex:1; background:var(--surface); border:1px solid var(--border); border-radius:14px 4px 14px 4px;
+    padding:16px 8px; text-align:center; cursor:pointer;
+  }
+  .app .mono{
+    width:36px; height:36px; margin:0 auto 8px; border-radius:10px 3px 10px 3px; display:flex; align-items:center; justify-content:center;
+    font-family:-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; font-weight:700; font-size:14px; color:#fff;
+  }
+  .app .name{ font-family:-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; font-size:11.5px; color:var(--text2); font-weight:600; }
+  .gpay .mono{ background:#3a6b8a; }
+  .phonepe .mono{ background:#5c3a8a; }
+  .paytm .mono{ background:#1f7ac9; }
+
+  .markpaid{
+    margin:30px 24px 30px; text-align:center; padding:16px; background:var(--success); color:#fff;
+    border-radius:18px 5px 18px 5px; font-family:-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+    font-size:14px; font-weight:700; letter-spacing:.02em; cursor:pointer; box-shadow:0 2px 0 rgba(43,33,26,.14);
+  }
+</style>
+
+<div class="rationale">
+  <b>Hybrid 4 — Stamped Ledger.</b> A different synthesis: the page stays fully <b>Editorial</b> — serif names, hairline-divided flat rows, no card wrapping the row itself — but each amount is rendered as a small tactile <b>Warmline</b>-style "stamp": an asymmetric-corner chip with its own border, faint tint and shadow, carrying the status color instead of a full-row card or an icon. It reads like a wax-seal stamped onto a ledger line rather than a dashboard badge.
+</div>
+
+<div>
+  <div class="frame-label">Hero — Home</div>
+  <div class="phone">
+    <div class="topbar">
+      <div class="greeting">Good evening, Ary</div>
+      <div class="h1">Your <em>groups</em></div>
+      <div class="net">Across everything, you're owed <b>₹410</b> net</div>
+    </div>
+
+    <div class="section-title">Groups</div>
+    <div class="grouplist">
+      <div class="row">
+        <div>
+          <div class="gname">Weekend Trip</div>
+          <div class="gmeta">4 people · last activity 2d ago</div>
+        </div>
+        <div class="stamp owed"><span class="num">₹320</span><span class="lbl">owed to you</span></div>
+      </div>
+      <div class="row">
+        <div>
+          <div class="gname">Roommates</div>
+          <div class="gmeta">3 people · last activity yesterday</div>
+        </div>
+        <div class="stamp owe"><span class="num">₹150</span><span class="lbl">you owe</span></div>
+      </div>
+      <div class="row">
+        <div>
+          <div class="gname">Manali Trip</div>
+          <div class="gmeta">6 people · last activity 5d ago</div>
+        </div>
+        <div class="stamp owed"><span class="num">₹240</span><span class="lbl">owed to you</span></div>
+      </div>
+      <div class="row is-settled">
+        <div>
+          <div class="gname">Office Lunch Club</div>
+          <div class="gmeta">5 people · settled 1w ago</div>
+        </div>
+        <div class="stamp settled"><span class="num">₹0</span><span class="lbl">settled up</span></div>
+      </div>
+    </div>
+
+    <div class="cta-row"><div class="btn-primary">+ New group</div></div>
+  </div>
+</div>
+
+<div>
+  <div class="frame-label">Hero — Empty state (no groups)</div>
+  <div class="phone" style="min-height:440px;">
+    <div class="topbar">
+      <div class="greeting">Good evening, Ary</div>
+      <div class="h1">Your <em>groups</em></div>
+    </div>
+    <div class="empty-block">
+      <div class="glyph">&mdash;</div>
+      <div class="et">No groups yet</div>
+      <div class="es">Start one with friends to split a dinner, trip, or rent — settlements happen over UPI, no cash math.</div>
+      <div class="cta-row" style="text-align:center; margin-top:20px;"><div class="btn-primary" style="display:inline-block; padding:15px 24px;">+ Start your first group</div></div>
+    </div>
+  </div>
+</div>
+
+<div>
+  <div class="frame-label">Settlement</div>
+  <div class="phone">
+    <div class="settle-top">
+      <div class="back">&larr; Weekend Trip</div>
+      <div class="settle-h">You owe <b>Ary ₹847</b><br/>for Goa Dinner</div>
+      <div class="settle-sub">Split 4 ways · original bill ₹3,388</div>
+    </div>
+
+    <div class="qr-wrap">
+      <svg width="150" height="150" viewBox="0 0 150 150">
+        <rect width="150" height="150" fill="#fff" stroke="#E8DCCE"/>
+        <g fill="#2B211A">
+          <rect x="10" y="10" width="30" height="30"/><rect x="18" y="18" width="14" height="14" fill="#fff"/>
+          <rect x="110" y="10" width="30" height="30"/><rect x="118" y="18" width="14" height="14" fill="#fff"/>
+          <rect x="10" y="110" width="30" height="30"/><rect x="18" y="118" width="14" height="14" fill="#fff"/>
+          <rect x="50" y="20" width="6" height="6"/><rect x="65" y="20" width="6" height="6"/><rect x="80" y="30" width="6" height="6"/>
+          <rect x="55" y="45" width="6" height="6"/><rect x="70" y="55" width="6" height="6"/><rect x="90" y="45" width="6" height="6"/>
+          <rect x="50" y="65" width="6" height="6"/><rect x="105" y="65" width="6" height="6"/><rect x="60" y="80" width="6" height="6"/>
+          <rect x="80" y="90" width="6" height="6"/><rect x="100" y="95" width="6" height="6"/><rect x="50" y="100" width="6" height="6"/>
+          <rect x="115" y="115" width="6" height="6"/><rect x="130" y="100" width="6" height="6"/><rect x="90" y="120" width="6" height="6"/>
+          <rect x="110" y="70" width="6" height="6"/><rect x="130" y="55" width="6" height="6"/>
+        </g>
+      </svg>
+      <div class="qr-cap">Scan to pay via any UPI app</div>
+    </div>
+
+    <div class="apps">
+      <div class="app gpay"><div class="mono">G</div><div class="name">GPay</div></div>
+      <div class="app phonepe"><div class="mono">Pe</div><div class="name">PhonePe</div></div>
+      <div class="app paytm"><div class="mono">P</div><div class="name">Paytm</div></div>
+    </div>
+
+    <div class="markpaid">Mark as paid</div>
+  </div>
+</div>

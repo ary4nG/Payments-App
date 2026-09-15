@@ -1,0 +1,185 @@
+<title>Hybrid: Modular Ledger</title>
+<style>
+  :root{
+    --bg:#FBF6F0; --surface:#FFFFFF; --border:#E8DCCE;
+    --text:#2B211A; --text2:#7A6A5C;
+    --accent:#C2542D; --success:#4C8B5A; --warning:#C98A2C; --danger:#B34038;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; padding:40px 20px 80px; background:var(--bg); color:var(--text);
+    font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    display:flex; flex-direction:column; align-items:center; gap:56px;
+  }
+  .serif{ font-family:Georgia, 'Iowan Old Style', 'Times New Roman', serif; }
+  .rationale{ max-width:640px; font-size:14px; line-height:1.7; color:var(--text2); border-left:2px solid var(--accent); padding:4px 0 4px 18px; }
+  .rationale b{ color:var(--text); font-weight:600; }
+  .frame-label{ font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--text2); margin-bottom:10px; width:390px; }
+  .phone{ width:390px; background:var(--bg); border:1px solid var(--border); min-height:700px; }
+
+  .hero-head{ padding:26px 20px 8px; }
+  .greeting{ font-size:13px; color:var(--text2); }
+  .h1{ font-family:Georgia, 'Iowan Old Style', 'Times New Roman', serif; font-size:28px; font-weight:400; letter-spacing:-.01em; margin:6px 0 10px; }
+  .h1 em{ font-style:italic; color:var(--accent); }
+  .net-strip{ font-size:13px; color:var(--text2); }
+  .net-strip b{ color:var(--success); font-weight:600; font-family:Georgia, 'Iowan Old Style', 'Times New Roman', serif; }
+
+  /* Warmline modular cards — asymmetric corners, no icons */
+  .list{ padding:6px 16px 0; }
+  .card{
+    background:var(--surface); border:1px solid var(--border); border-radius:4px 18px 4px 18px;
+    padding:18px 18px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:baseline; gap:12px;
+  }
+  .cname{ font-family:Georgia, 'Iowan Old Style', 'Times New Roman', serif; font-size:18px; }
+  .cmeta{ font-size:11.5px; color:var(--text2); margin-top:4px; }
+  .camt{ text-align:right; flex-shrink:0; }
+  .camt .n{ font-family:Georgia, 'Iowan Old Style', 'Times New Roman', serif; font-size:19px; font-weight:400; }
+  .camt .t{ display:block; font-size:11px; margin-top:4px; letter-spacing:.03em; }
+
+  /* Status via Editorial typography, not icons */
+  .owed .n{ color:var(--success); font-weight:600; }
+  .owed .t{ color:var(--success); text-decoration:underline; text-decoration-color:var(--success); text-underline-offset:3px; }
+  .owe .n{ color:var(--danger); font-weight:600; }
+  .owe .t{ color:var(--danger); text-decoration:underline; text-decoration-color:var(--danger); text-underline-offset:3px; }
+  .settled{ opacity:.85; }
+  .settled .n{ color:var(--text2); font-weight:400; }
+  .settled .t{ color:var(--text2); font-style:italic; }
+  .settled .cname{ color:var(--text2); }
+
+  .section-title{ font-size:12px; font-weight:700; color:var(--text2); margin:20px 16px 10px; letter-spacing:.06em; text-transform:uppercase; }
+
+  .fab-row{ padding:6px 16px 22px; }
+  .fab{
+    background:var(--accent); color:#fff; text-align:center; padding:15px; border-radius:16px 5px 16px 5px;
+    font-size:14px; font-weight:700; cursor:pointer; box-shadow:0 2px 0 rgba(43,33,26,.14);
+  }
+
+  .empty-card{ margin:16px; background:var(--surface); border:1px dashed var(--border); border-radius:6px 22px 6px 22px; padding:36px 20px; text-align:center; }
+  .empty-card .et{ font-family:Georgia, 'Iowan Old Style', 'Times New Roman', serif; font-size:17px; margin:6px 0 6px; }
+  .empty-card .es{ font-size:12px; color:var(--text2); line-height:1.6; max-width:260px; margin:0 auto 16px; }
+
+  /* Settlement */
+  .stop{ padding:22px 20px 4px; }
+  .sback{ font-size:12px; color:var(--text2); margin-bottom:14px; }
+  .samt-wrap .n{ font-family:Georgia, 'Iowan Old Style', 'Times New Roman', serif; font-size:34px; font-weight:400; color:var(--danger); }
+  .swho{ font-size:13.5px; color:var(--text2); margin-top:4px; }
+  .swho b{ color:var(--text); font-family:Georgia, 'Iowan Old Style', 'Times New Roman', serif; font-weight:600; }
+
+  .qrcard{
+    margin:22px 20px; background:var(--surface); border:1px solid var(--border); border-radius:6px 22px 6px 22px;
+    padding:22px; display:flex; flex-direction:column; align-items:center; gap:10px;
+  }
+  .qrcap{ font-size:11.5px; color:var(--text2); text-align:center; }
+
+  .apps{ display:flex; gap:10px; padding:0 20px; }
+  .app{ flex:1; background:var(--surface); border:1px solid var(--border); border-radius:14px 4px 14px 4px; padding:14px 6px; text-align:center; cursor:pointer; }
+  .app .mono{ width:38px; height:38px; margin:0 auto 8px; border-radius:10px 3px 10px 3px; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:14px; }
+  .app .name{ font-size:11px; color:var(--text2); font-weight:600; }
+  .gpay .mono{ background:#3a6b8a; }
+  .phonepe .mono{ background:#5c3a8a; }
+  .paytm .mono{ background:#1f7ac9; }
+
+  .markpaid{ margin:22px 20px; background:var(--success); color:#fff; text-align:center; padding:16px; border-radius:18px 5px 18px 5px; font-size:14.5px; font-weight:700; cursor:pointer; box-shadow:0 2px 0 rgba(43,33,26,.14); }
+</style>
+
+<div class="rationale">
+  <b>Hybrid 2 — Modular Ledger.</b> Taken from <b>Warmline</b>: every group and every module lives inside a tactile, asymmetric-corner card — the structural boundary and shadow language stay fully modular. Taken from <b>Editorial</b>: inside those cards, status is carried entirely by serif numerals, weight and an underline/italic treatment on the label — no icon-in-circle glyphs at all, so the modularity reads as a "notebook of cards" rather than an app of badges.
+</div>
+
+<div>
+  <div class="frame-label">Hero — Home</div>
+  <div class="phone">
+    <div class="hero-head">
+      <div class="greeting">Good evening, Ary</div>
+      <div class="h1">Your <em>groups</em></div>
+      <div class="net-strip">Across everything, you're owed <b>₹410</b> net</div>
+    </div>
+
+    <div class="list">
+      <div class="card owed">
+        <div>
+          <div class="cname">Weekend Trip</div>
+          <div class="cmeta">4 people · last activity 2d ago</div>
+        </div>
+        <div class="camt"><span class="n">₹320</span><span class="t">you're owed</span></div>
+      </div>
+
+      <div class="card owe">
+        <div>
+          <div class="cname">Roommates</div>
+          <div class="cmeta">3 people · last activity yesterday</div>
+        </div>
+        <div class="camt"><span class="n">₹150</span><span class="t">you owe</span></div>
+      </div>
+
+      <div class="card owed">
+        <div>
+          <div class="cname">Manali Trip</div>
+          <div class="cmeta">6 people · last activity 5d ago</div>
+        </div>
+        <div class="camt"><span class="n">₹240</span><span class="t">you're owed</span></div>
+      </div>
+
+      <div class="card settled">
+        <div>
+          <div class="cname">Office Lunch Club</div>
+          <div class="cmeta">5 people · settled 1w ago</div>
+        </div>
+        <div class="camt"><span class="n">₹0</span><span class="t">settled up</span></div>
+      </div>
+    </div>
+
+    <div class="fab-row"><div class="fab">+ New group</div></div>
+  </div>
+</div>
+
+<div>
+  <div class="frame-label">Hero — Empty state</div>
+  <div class="phone" style="min-height:440px;">
+    <div class="hero-head">
+      <div class="greeting">Good evening, Ary</div>
+      <div class="h1">Your <em>groups</em></div>
+    </div>
+    <div class="empty-card">
+      <div class="et">No groups yet</div>
+      <div class="es">Start one with friends to split a dinner, trip, or rent — settlements happen over UPI, no cash math.</div>
+      <div class="fab" style="display:inline-block; padding:12px 20px;">+ Start your first group</div>
+    </div>
+  </div>
+</div>
+
+<div>
+  <div class="frame-label">Settlement</div>
+  <div class="phone">
+    <div class="stop">
+      <div class="sback">&larr; Weekend Trip</div>
+      <div class="samt-wrap"><span class="n">₹847</span></div>
+      <div class="swho">You owe <b>Ary</b> for Goa Dinner</div>
+    </div>
+
+    <div class="qrcard">
+      <svg width="140" height="140" viewBox="0 0 140 140">
+        <rect width="140" height="140" rx="10" fill="#FBF6F0"/>
+        <g fill="#2B211A">
+          <rect x="10" y="10" width="28" height="28" rx="4"/><rect x="17" y="17" width="14" height="14" rx="2" fill="#FBF6F0"/>
+          <rect x="102" y="10" width="28" height="28" rx="4"/><rect x="109" y="17" width="14" height="14" rx="2" fill="#FBF6F0"/>
+          <rect x="10" y="102" width="28" height="28" rx="4"/><rect x="17" y="109" width="14" height="14" rx="2" fill="#FBF6F0"/>
+          <rect x="48" y="18" width="6" height="6" rx="1"/><rect x="62" y="18" width="6" height="6" rx="1"/><rect x="78" y="26" width="6" height="6" rx="1"/>
+          <rect x="52" y="42" width="6" height="6" rx="1"/><rect x="68" y="50" width="6" height="6" rx="1"/><rect x="86" y="40" width="6" height="6" rx="1"/>
+          <rect x="48" y="62" width="6" height="6" rx="1"/><rect x="98" y="62" width="6" height="6" rx="1"/><rect x="56" y="76" width="6" height="6" rx="1"/>
+          <rect x="76" y="86" width="6" height="6" rx="1"/><rect x="100" y="90" width="6" height="6" rx="1"/><rect x="48" y="96" width="6" height="6" rx="1"/>
+          <rect x="108" y="108" width="6" height="6" rx="1"/><rect x="122" y="94" width="6" height="6" rx="1"/><rect x="86" y="114" width="6" height="6" rx="1"/>
+        </g>
+      </svg>
+      <div class="qrcap">Scan with GPay, PhonePe or Paytm — amount fills in automatically</div>
+    </div>
+
+    <div class="apps">
+      <div class="app gpay"><div class="mono">G</div><div class="name">GPay</div></div>
+      <div class="app phonepe"><div class="mono">Pe</div><div class="name">PhonePe</div></div>
+      <div class="app paytm"><div class="mono">P</div><div class="name">Paytm</div></div>
+    </div>
+
+    <div class="markpaid">Mark as paid</div>
+  </div>
+</div>

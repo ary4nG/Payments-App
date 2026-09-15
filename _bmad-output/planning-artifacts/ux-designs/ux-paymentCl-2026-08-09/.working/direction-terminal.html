@@ -1,0 +1,177 @@
+<title>Direction: Terminal</title>
+<style>
+  :root{
+    --bg:#FBF6F0; --surface:#FFFFFF; --border:#E8DCCE;
+    --text:#2B211A; --text2:#7A6A5C;
+    --accent:#C2542D; --success:#4C8B5A; --warning:#C98A2C; --danger:#B34038;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; padding:40px 20px 80px; background:var(--bg); color:var(--text);
+    font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    display:flex; flex-direction:column; align-items:center; gap:56px;
+  }
+  .rationale{ max-width:640px; font-size:14px; line-height:1.7; color:var(--text2); border-left:2px solid var(--accent); padding:4px 0 4px 18px; }
+  .rationale b{ color:var(--text); }
+  .frame-label{ font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--text2); margin-bottom:10px; width:390px; }
+  .phone{ width:390px; background:var(--surface); border:1px solid var(--border); min-height:700px; font-size:13px; }
+  .mono{ font-family:'SF Mono','Menlo','Consolas',monospace; }
+
+  .head{ padding:14px 16px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:baseline; }
+  .head .t{ font-size:13px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; }
+  .head .n{ font-size:11px; color:var(--text2); }
+  .head .n .mono{ color:var(--success); font-weight:700; }
+
+  .row{
+    display:flex; align-items:center; padding:10px 16px; border-bottom:1px solid var(--border); gap:10px;
+  }
+  .tag{
+    font-family:'SF Mono','Menlo','Consolas',monospace; font-size:9.5px; font-weight:800; letter-spacing:.03em;
+    width:58px; flex-shrink:0;
+  }
+  .owed .tag{ color:var(--success); }
+  .owe .tag{ color:var(--danger); }
+  .settled .tag{ color:var(--text2); }
+  .rbody{ flex:1; min-width:0; }
+  .gname{ font-size:13.5px; font-weight:700; line-height:1.3; }
+  .gmeta{ font-size:10.5px; color:var(--text2); }
+  .settled .gname{ color:var(--text2); font-weight:600; }
+  .ramt{ font-family:'SF Mono','Menlo','Consolas',monospace; font-size:13px; font-weight:700; flex-shrink:0; text-align:right; }
+  .owed .ramt{ color:var(--success); }
+  .owe .ramt{ color:var(--danger); }
+  .settled .ramt{ color:var(--text2); font-weight:500; }
+
+  .sect{ padding:8px 16px 6px; font-size:10px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--text2); background:var(--bg); border-bottom:1px solid var(--border); }
+
+  .actionbar{ display:flex; border-bottom:1px solid var(--border); }
+  .abtn{ flex:1; padding:12px 8px; text-align:center; font-size:11.5px; font-weight:700; border-right:1px solid var(--border); cursor:pointer; }
+  .abtn:last-child{ border-right:none; }
+  .abtn.primary{ color:var(--accent); }
+
+  .empty{ padding:44px 16px; text-align:center; }
+  .empty .et{ font-family:'SF Mono','Menlo','Consolas',monospace; font-size:12.5px; font-weight:700; color:var(--text2); }
+  .empty .es{ font-size:11.5px; color:var(--text2); line-height:1.6; max-width:270px; margin:10px auto 0; }
+
+  /* settlement */
+  .sh{ padding:14px 16px; border-bottom:1px solid var(--border); }
+  .sh .k{ font-size:9.5px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--text2); }
+  .sh .v{ font-family:'SF Mono','Menlo','Consolas',monospace; font-size:24px; font-weight:800; color:var(--danger); margin:2px 0 4px; }
+  .sh .d{ font-size:11.5px; color:var(--text2); }
+
+  .kv{ padding:2px 16px; border-bottom:1px solid var(--border); }
+  .kvline{ display:flex; justify-content:space-between; padding:7px 0; font-size:11.5px; border-bottom:1px dashed var(--border); }
+  .kvline:last-child{ border-bottom:none; }
+  .kvline .k{ color:var(--text2); }
+  .kvline .v{ font-family:'SF Mono','Menlo','Consolas',monospace; font-weight:700; }
+
+  .qrrow{ display:flex; gap:12px; padding:16px; border-bottom:1px solid var(--border); align-items:center; }
+  .qrnote{ font-size:10.5px; color:var(--text2); line-height:1.6; }
+
+  .approw{ display:flex; border-bottom:1px solid var(--border); }
+  .aitem{ flex:1; padding:12px 4px; text-align:center; border-right:1px solid var(--border); cursor:pointer; }
+  .aitem:last-child{ border-right:none; }
+  .aitem .box{ width:28px; height:28px; margin:0 auto 6px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:12px; color:#fff; font-family:'SF Mono','Menlo','Consolas',monospace; }
+  .aitem .lbl{ font-size:9.5px; color:var(--text2); font-weight:700; text-transform:uppercase; letter-spacing:.04em; }
+  .gpay .box{ background:#3a6b8a; } .phonepe .box{ background:#5c3a8a; } .paytm .box{ background:#1f7ac9; }
+
+  .markpaid{ margin:16px; padding:13px; text-align:center; background:var(--text); color:var(--surface); font-size:12.5px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; font-family:'SF Mono','Menlo','Consolas',monospace; cursor:pointer; }
+</style>
+
+<div class="rationale">
+  <b>Terminal / Dense-utilitarian.</b> Status is a fixed-width uppercase tag column (OWED / OWES / EVEN) set in monospace, functioning like a ledger's transaction-type field rather than a decorative badge. Rows are compact, dividers are constant, and information density is maximized — this direction assumes a returning power-user who wants to scan balances fast, closer to a banking app than a social one.
+</div>
+
+<div>
+  <div class="frame-label">Hero — Home</div>
+  <div class="phone">
+    <div class="head"><div class="t">Groups</div><div class="n">Net <span class="mono">+₹410.00</span></div></div>
+
+    <div class="row owed">
+      <div class="tag">OWED</div>
+      <div class="rbody"><div class="gname">Weekend Trip</div><div class="gmeta">4 members · 2d ago</div></div>
+      <div class="ramt">₹320</div>
+    </div>
+    <div class="row owe">
+      <div class="tag">OWES</div>
+      <div class="rbody"><div class="gname">Roommates</div><div class="gmeta">3 members · 1d ago</div></div>
+      <div class="ramt">₹150</div>
+    </div>
+    <div class="row owed">
+      <div class="tag">OWED</div>
+      <div class="rbody"><div class="gname">Manali Trip</div><div class="gmeta">6 members · 5d ago</div></div>
+      <div class="ramt">₹240</div>
+    </div>
+    <div class="row settled">
+      <div class="tag">EVEN</div>
+      <div class="rbody"><div class="gname">Office Lunch Club</div><div class="gmeta">5 members · settled 1w ago</div></div>
+      <div class="ramt">₹0</div>
+    </div>
+
+    <div class="sect">Recent events</div>
+    <div class="row owe">
+      <div class="tag">OWES</div>
+      <div class="rbody"><div class="gname">Goa Dinner</div><div class="gmeta">Weekend Trip · 1d ago</div></div>
+      <div class="ramt">₹847</div>
+    </div>
+    <div class="row settled">
+      <div class="tag">EVEN</div>
+      <div class="rbody"><div class="gname">Grocery Run</div><div class="gmeta">Roommates · 3d ago</div></div>
+      <div class="ramt">₹0</div>
+    </div>
+
+    <div class="actionbar">
+      <div class="abtn primary">+ New group</div>
+      <div class="abtn">+ Add expense</div>
+    </div>
+  </div>
+</div>
+
+<div>
+  <div class="frame-label">Hero — Empty state</div>
+  <div class="phone" style="min-height:360px;">
+    <div class="head"><div class="t">Groups</div></div>
+    <div class="empty">
+      <div class="et">[ NO GROUPS FOUND ]</div>
+      <div class="es">Create your first group to start logging shared expenses and settling via UPI.</div>
+    </div>
+    <div class="actionbar"><div class="abtn primary">+ New group</div></div>
+  </div>
+</div>
+
+<div>
+  <div class="frame-label">Settlement</div>
+  <div class="phone">
+    <div class="sh">
+      <div class="k">← Weekend Trip · amount due</div>
+      <div class="v">₹847.00</div>
+      <div class="d">You owe Ary · for Goa Dinner</div>
+    </div>
+    <div class="kv">
+      <div class="kvline"><span class="k">Bill total</span><span class="v">₹3,388.00</span></div>
+      <div class="kvline"><span class="k">Split</span><span class="v">4 people</span></div>
+      <div class="kvline"><span class="k">Your share</span><span class="v">₹847.00</span></div>
+    </div>
+    <div class="qrrow">
+      <svg width="84" height="84" viewBox="0 0 84 84">
+        <rect width="84" height="84" fill="#fff" stroke="#E8DCCE"/>
+        <g fill="#2B211A">
+          <rect x="6" y="6" width="16" height="16"/><rect x="10" y="10" width="8" height="8" fill="#fff"/>
+          <rect x="62" y="6" width="16" height="16"/><rect x="66" y="10" width="8" height="8" fill="#fff"/>
+          <rect x="6" y="62" width="16" height="16"/><rect x="10" y="66" width="8" height="8" fill="#fff"/>
+          <rect x="30" y="10" width="4" height="4"/><rect x="38" y="10" width="4" height="4"/><rect x="46" y="18" width="4" height="4"/>
+          <rect x="32" y="28" width="4" height="4"/><rect x="42" y="34" width="4" height="4"/><rect x="52" y="26" width="4" height="4"/>
+          <rect x="28" y="42" width="4" height="4"/><rect x="58" y="42" width="4" height="4"/><rect x="34" y="50" width="4" height="4"/>
+          <rect x="48" y="56" width="4" height="4"/><rect x="64" y="58" width="4" height="4"/><rect x="28" y="64" width="4" height="4"/>
+          <rect x="68" y="68" width="4" height="4"/>
+        </g>
+      </svg>
+      <div class="qrnote">UPI QR — VPA linked to Ary. Scanning pre-fills ₹847.00 exactly.</div>
+    </div>
+    <div class="approw">
+      <div class="aitem gpay"><div class="box">G</div><div class="lbl">GPay</div></div>
+      <div class="aitem phonepe"><div class="box">Pe</div><div class="lbl">PhonePe</div></div>
+      <div class="aitem paytm"><div class="box">P</div><div class="lbl">Paytm</div></div>
+    </div>
+    <div class="markpaid">Mark as paid</div>
+  </div>
+</div>
