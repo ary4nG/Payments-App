@@ -62,6 +62,9 @@ From the original brainstorm: would auto-mark a debt settled the moment payment 
 
 ## 11. Smaller deferrals from the PRD revisions (2026-12-20)
 
-- **Partial payments:** Mark as Paid records a Transfer's full amount.
 - **Multiple payers for one Expense:** the workaround is two Expenses.
 - **Two-step payment confirmation:** both sides confirming before a Payment counts. MVP uses one side's mark plus undo.
+
+## 12. "My pay QR"
+
+One QR per person that shows each scanner their own amount. A standard UPI QR can't do this: it is fixed text read by the payer's UPI app, so it can't know who is scanning. It works only as a link into the app (`app/pay/ary`), scanned with the phone camera. A logged-in scanner then sees what they owe that person, with a pre-filled Pay via UPI button. Trade-offs: an extra step, the scanner must be logged in, and it must be scanned with the camera, not a UPI app's scanner. Deferred 2026-12-20; the per-row Generate QR covers in-person payments in MVP.

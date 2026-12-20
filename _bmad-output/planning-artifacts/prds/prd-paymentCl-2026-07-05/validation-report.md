@@ -1,261 +1,171 @@
-# Validation Report — Social Finance / UPI Settlement App PRD
+# Re-validation Report (2026-12-20) — Social Finance / UPI Settlement App PRD
 
 - **PRD:** `_bmad-output/planning-artifacts/prds/prd-paymentCl-2026-07-05/prd.md`
 - **Rubric:** `.claude/skills/bmad-prd/assets/prd-validation-checklist.md`
-- **Run at:** 2026-12-19T18:05:01+05:30
+- **Run at:** 2026-12-20T18:04:55+05:30
 - **Grade:** Poor
 
 ## Overall verdict
 
-The thesis is sharp, scope honesty is very good, and the 2026-12-13 revision closed the earlier arithmetic gaps (auto-filled remainder, payer absorbs leftover paise, negative-remainder block). The settlement ledger is now the weak point. The core journey (UJ-2) has a debtor Mark as Paid on an open Event, but a Settlement is defined only as paying a Transfer, and Transfers exist only after close or Group Settle up. Event-level and Group-level Transfers also cover the same debts with no reconciliation rule. Those two gaps decide whether balances are ever correct. On top of that, the public guest link and phone-number autocomplete need privacy and security limits written in.
+Re-validation after the 2026-12-20 revisions. The quality rubric alone now grades the PRD Good: zero critical or high findings, five dimensions strong or adequate, and Done-ness clarity up from thin to adequate. The ledger that sank the first review is decided and stated once: Payments are the only settlement record, Balances are derived, Transfers are recalculated live, and Group Events settle only through the Group. The "one tap" bet is tagged as an assumption with a spike and fallbacks. The remaining rubric risk sits in the seams the revision opened: guest claims, a Stub's UPI ID, the creator fallback, and UJ-1 vs FR-9.
 
-All three reviewers independently found the same main problem: the PRD has no single payment record. The adversarial review goes further: as written, the app will tell friends to pay each other twice. It also flags a missing permission model (who can log, edit or delete expenses), Transfers routed to payees with no UPI ID, guest-stub merge hijacking, the creator as a single point of failure, and the cost of SMS OTP and invites for a solo builder (DLT registration). The cross-document check confirms that the 2026-12-13 revision synced UJ-5, FR-26, FR-27 and the settle-up rows correctly. Its remaining mismatches are mostly rules the UX already implies (link expiry, no undo) but the PRD doesn't state. One fix resolves most findings: record payments as their own rows (from, to, amount), compute every balance as shares minus payments, and treat Transfers as disposable suggestions.
+The formal grade stays Poor only because the adversarial reviewer raised two critical findings, and they are about how a payment gets recorded, not the ledger model. C1: a Payment can only be recorded against a live, unsaved Transfer, so if the list changes while the debtor is in their UPI app, what they paid can't be recorded. C2: both sides marking the same Transfer (the default in the in-person Generate QR flow) records two Payments. Both are fixed with a few rules (record what the user saw, plus a free-form Record a payment; detect a matching recent Payment). The adversarial and cross-doc reviewers agree on a short list of high findings: the Balance formula's wording, ₹0 exit gates that can be bypassed later, claim-code exposure and claim undo, the 'Start a separate Event' option, buttons with nowhere to live for the creator fallback and for no-UPI creditors, stale UJ-1 text in EXPERIENCE.md, and MVP scope roughly doubling with no build order. None needs a redesign; these are PRD and EXPERIENCE.md edits.
 
 ## Dimension verdicts
 
-- Decision-readiness — adequate
+- Decision-readiness — strong
 - Substance over theater — strong
 - Strategic coherence — strong
-- Done-ness clarity — thin
+- Done-ness clarity — adequate
 - Scope honesty — strong
 - Downstream usability — adequate
 - Shape fit — adequate
 
 ## Findings by severity
 
-### Critical (4)
+### Critical (2)
 
-**[Done-ness clarity]** — Settlement on an open Event has no defined object or ledger effect (§ UJ-1, UJ-2, Glossary, FR-21/23/24, addendum)  
-UJ-2 settles before any Transfer exists, yet Settlement is defined only against Transfers. UJ-1 has Ary close once everyone has paid, while FR-24 has people pay from the view that closing produces: opposite orderings. A wrong guess means double-collected or vanished debts.  
-Fix: Define one model: Mark as Paid records a payment (from, to, amount); balances are always shares minus payments; Transfers are computed from net balances. Fix UJ-1 to match, and add the consequence that a debt paid before close does not reappear at close.
+**[Adversarial review]** — C1. A Payment can only be recorded against a live, unsaved Transfer (§ FR-23, FR-24/25)  
+The debtor pays ₹847 in GPay; meanwhile an Expense is edited, the list changes, and their row is gone.  
+Fix: Record the (from, to, amount) the user saw and paid, and add a free-form 'Record a payment'.
 
-**[Adversarial review]** — C1. Event Transfers and Group Transfers double-count the same debt (§ FR-5, FR-24, FR-25)  
-Priya pays Ary ₹847 through Goa Dinner's close-out. A week later the Group Settle up counts Goa Dinner in full and asks her for ₹847 again.  
-Fix: One ledger: balance = shares − confirmed payments. Event and Group views are both filtered projections of it.
+**[Adversarial review]** — C2. Both sides marking the same Transfer records two Payments (§ FR-23, FR-26)  
+Priya taps Mark as Paid and Ary taps Mark as received on his older screen, so the app then tells Ary to pay Priya ₹847.  
+Fix: Check for a matching recent Payment and ask 'Same payment?'.
 
-**[Adversarial review]** — C2. Group Settle up saves a new, possibly conflicting set on every tap (§ FR-25 note, addendum)  
-Run 2 can pair people differently from run 1, and both sets persist. New expenses make saved Transfers stale with no signal.  
-Fix: Recompute from net-of-payments balances, atomically replace unpaid Transfers, mark stale sets as out of date, and use a deterministic tie-break.
+### High (8)
 
-**[Adversarial review]** — C3. Settlement before close has nothing to attach to (§ FR-21, FR-23, FR-24, UJ-1)  
-Priya marks paid on the open Event, and close-time computation then shows 'Priya pays Ary ₹847' as unpaid. UJ-1's 'close once settled' is circular.  
-Fix: Mark as Paid records a payment whether or not a Transfer exists. Rewrite UJ-1 to match.
+**[Adversarial review]** — H1. Balance formula subtracts own share twice (§ Glossary, addendum)  
+Fix: Use 'total paid on Expenses' and a sum-to-zero check.
 
-### High (15)
+**[Adversarial review]** — H2. ₹0 exit gates checked only once (§ FR-4, FR-7, FR-20)  
+Reopen, edits and undo can move Balances after someone has left or been deleted.  
+Fix: Keep people who left as 'left' members, visible while their Balance is non-zero.
 
-**[Decision-readiness]** — Core thesis rests on an untagged platform assumption (§ §1, FR-21, addendum UPI mechanics)  
-'One-tap path into their own UPI app' assumes per-app P2P links with a pre-filled amount open and complete from mobile Chrome and Safari. It is not tagged or spiked, and no fallback is given for a debtor whose QR is on the same phone.  
-Fix: Tag it as an [ASSUMPTION] on FR-21, add a fallback (copy UPI ID + amount, save QR), and run a 1-day spike before building the settlement screen.
+**[Adversarial review]** — H3. Anyone with the claim code can claim a Stub (§ FR-18, FR-19)  
+Money owed to the Stub is redirected to the claimant's UPI ID.  
+Fix: Show the code only to the Stub's creator, and require the creator to approve claims.
 
-**[Done-ness clarity]** — Event and Group Transfers cover the same debts with no reconciliation rule (§ FR-24, FR-25 + note)  
-The PRD doesn't say whether paying one reduces the other, whether a later Settle up tap replaces earlier unpaid Group Transfers, or what happens to saved Transfers when a new Expense is logged. Users could pay the same amount twice.  
-Fix: Use one shared payment record for both views. A recompute replaces unpaid Transfers and keeps paid ones as payments.
+**[Adversarial review]** — H4. Claim undo can't work once shares are combined (§ FR-19)  
+Fix: Store the claim as a Stub→account link, and limit who can undo it.
 
-**[Done-ness clarity]** — Public guest link has no security or lifetime limits (§ FR-22, UJ-3)  
-It exposes the creditor's UPI ID (often their phone number), names and amounts. The PRD doesn't require an unguessable token, expiry or revocation. EXPERIENCE.md already designs an 'expired link' state that no PRD rule triggers.  
-Fix: Require an unguessable token and minimal data on the page. The link stops working once paid, merged or deleted, and the creator can regenerate it.
+**[Adversarial review]** — H5. 'Start a separate Event' can't split one shared bill (§ FR-9, UJ-1)  
+Fix: Drop it from MVP and keep 'Add them to the Group too'.
 
-**[Done-ness clarity]** — Phone-number autocomplete enables user enumeration (§ FR-9)  
-Prefix autocomplete over the registered-user directory lets any User learn who is registered.  
-Fix: Match only a complete 10-digit number, show the name with a masked number, and never show members' numbers to others.
+**[Adversarial review]** — H6. MVP roughly doubled with no build order (§ §6.1)  
+Fix: Add three build slices; claim, deletion and reopen history come last.
 
-**[Adversarial review]** — H1. Multi-payer Events are implied but never specified (§ Glossary Expense, FR-12, FR-21/22)  
-Ary pays dinner and Rahul pays the cab. Priya owes two people with two UPI IDs, so one QR can't pay both.  
-Fix: Add a 'Paid by' field and per-payee balance rows, so the settlement screen is always one debtor to one creditor.
+**[Cross-document consistency]** — H1. EXP UJ-1 still creates the guest by typing a phone number (§ EXP UJ-1; PRD FR-9, FR-17)  
+Fix: Add a direct name-only 'Add as guest', and fix UJ-1.
 
-**[Adversarial review]** — H2. No permission model (§ FR-4, FR-9, FR-11, FR-12, FR-17)  
-Any participant edits the dinner Expense to move their share onto someone else, and nobody notices.  
-Fix: Add a permission matrix as one FR, plus a cheap edit log.
+**[Cross-document consistency]** — H2. Mark as received has no reachable control in two required cases (§ PRD FR-23, FR-26, FR-28)  
+A creditor with no UPI ID loses the Generate QR view; the creator fallback collides with 'no action for non-parties'.  
+Fix: Put Mark as received on the Transfer row itself, and give the creator fallback a control.
 
-**[Adversarial review]** — H3. Mark as Paid is debtor-only, with no undo and no creditor override (§ FR-23, §6.2)  
-Priya pays cash and never opens the app again, so the debt stays unpaid forever.  
-Fix: Let either party mark paid, store who marked it, and allow undo with an audit line.
+### Medium (18)
 
-**[Adversarial review]** — H4. Transfers can be routed to payees who can't be paid (§ FR-3, FR-24/25)  
-The engine routes Priya to pay Guest Sana, who has no UPI ID, and the settlement screen breaks.  
-Fix: Stubs can't be payers in MVP, prefer payees with a UPI ID, and define a no-UPI state.
+**[Done-ness clarity]** — Balance formula reads two ways (§ Glossary Balance; addendum)  
+'Paid for others − own shares' takes the payer's own share off twice if read literally.  
+Fix: Write 'total paid as Paid by − all own shares + Payments made − Payments received', add 'Balances in a scope sum to ₹0', and give a worked example.
 
-**[Adversarial review]** — H5. Guest link has no security or privacy requirements (§ FR-22)  
-Sequential URLs can be enumerated, a forwarded link can't be revoked, and the amount changes silently after edits.  
-Fix: Use a token with at least 128 bits of randomness, scoped to one (Stub, Event), revocable and expiring. Show when the amount was last updated.
+**[Done-ness clarity]** — Creator fallback has no button (§ FR-23, FR-28 vs FR-24/25)  
+Stub-to-Stub and former-member Transfers can only be marked by the creator, but non-parties see no action.  
+Fix: Give the scope creator a mark/undo control on rows with no registered party, and state that whoever can mark can undo.
 
-**[Adversarial review]** — H6. Guest-Stub merge can be hijacked and can duplicate participants (§ FR-18, FR-19)  
-A typo'd phone number lets a stranger be offered ₹1,200 of someone else's debt. An existing User can't claim a Stub of themselves.  
-Fix: Require OTP-verified ownership, merge all Stubs on that number, add 'claim this Stub', and keep the offer in Profile.
+**[Done-ness clarity]** — Duplicate or stale marks unhandled (§ FR-23)  
+Both sides can mark from screens that were already open, which double-records a Payment.  
+Fix: Record the amount shown on screen, and reject or confirm a duplicate.
 
-**[Adversarial review]** — H7. The creator is a single point of failure (§ FR-10, FR-20, FR-23, UJ-3, FR-7)  
-FR-23 and UJ-3 disagree on which creator. If a creator deletes their account, their open Events can never close.  
-Fix: The creditor marks a Stub's debt paid, and ownership transfers when the creator deletes their account.
+**[Done-ness clarity]** — Claim merge and undo underspecified (§ FR-19)  
+Payments between the Stub and the person claiming it become self-payments; splitting shares back apart on undo has no rule.  
+Fix: Specify the merge rules, or model the claim as a link that undo removes.
 
-**[Adversarial review]** — H8. Edit-after-paid is silent data corruption, and cheap fixes exist (§ FR-11, PostMvp 1)  
-Priya paid ₹500, the bill is corrected to ₹600, and she shows either 'settled' or 'owes ₹600'.  
-Fix: Store payments as amounts, so the residue appears automatically. Warn at edit time.
+**[Done-ness clarity]** — Forwarded guest link or visible claim code gives full Group access (§ FR-18, FR-19, FR-28)  
+Claims are self-confirmed.  
+Fix: State it as a deliberate trade-off, or require approval.
 
-**[Adversarial review]** — H9. Phone OTP and SMS invites are bigger for a solo builder than they look (§ FR-1, FR-18)  
-Invite SMS need TRAI DLT registration, and bots can drain the SMS budget.  
-Fix: Use a managed phone-auth provider with rate limits, and replace SMS invites with a share-sheet or WhatsApp link.
+**[Done-ness clarity]** — Stub UPI ID editable by anyone with no trail (§ FR-17)  
+That one field decides where money goes.  
+Fix: Record who set or changed it and show it, or restrict who can edit it.
 
-**[Cross-document consistency]** — H1. Payments while an Event is open have no Transfer to attach to (§ PRD FR-21/23/25 note, UJ-1 · EXP UJ-2)  
-The same ledger gap seen from both docs.  
-Fix: Keep a separate Payment record, and compute balances net of confirmed payments.
+**[Done-ness clarity]** — Expense deletion leaves no trace (§ FR-29)  
+This contradicts FR-28's 'every change is visible'.  
+Fix: Leave a visible 'deleted by' line.
 
-**[Cross-document consistency]** — H2. Event and Group settle-up can double-count the same debt (§ PRD FR-5/24/25 · addendum (no scope_id))  
-Fix: One shared payment ledger, and void unpaid Transfers on recompute.
+**[Done-ness clarity]** — Guest page vs phone or no-UPI payee conflicts (§ FR-22, FR-3, §6.3)  
+FR-22 inherits FR-21's phone fallback, which FR-3 forbids on that page.  
+Fix: Never show the phone fallback on the guest page; say 'Ask {name} how to pay'.
 
-### Medium (33)
+**[Downstream usability]** — UJ-1 skips the choice FR-9 now forces (§ UJ-1, FR-9)  
+Fix: Show the choice, or drop 'Start a separate Event'.
 
-**[Decision-readiness]** — §8 claims nothing is open while load-bearing questions remain (§ §8)  
-Saying zero open items tells downstream readers not to look.  
-Fix: Re-open §8 with the ledger, Event-vs-Group reconciliation and guest-link lifetime questions.
+**[Adversarial review]** — M1. Debts of former members and Stubs can never be settled; no write-off (§ FR-7, FR-20)  
+Fix: Add 'Forgive / write off' as a kind of Payment.
 
-**[Done-ness clarity]** — A payee with no UPI ID is unhandled on the debtor side (§ FR-3, FR-21, FR-24, FR-26)  
-Guest Stubs, and Users who haven't set a UPI ID, can end up as creditors, which leaves a QR with no payee.  
-Fix: Settlement screen: show 'Ask {name} to add a UPI ID' and keep Mark as Paid available. Decide whether a Stub can be a payer.
+**[Adversarial review]** — M2. The engine routes to payees the debtor can't pay (§ FR-25)  
+Fix: Tie-break order: avoid Stub/former-member pairs, prefer payees with a UPI ID.
 
-**[Done-ness clarity]** — Who may log, edit and mark paid is unstated (§ FR-10/11/12/23)  
-FR-11 is passive ('can be edited'), so any participant could quietly reduce their own share.  
-Fix: Add one permission line per FR.
+**[Adversarial review]** — M3. Expense deletion leaves no trace (§ FR-29)  
+Fix: A tombstone line, plus restore.
 
-**[Done-ness clarity]** — The remainder rule breaks when the payer isn't a participant (§ FR-12/15/16)  
-There is no payer share to absorb the remainder into.  
-Fix: Send the remainder to the first participant instead, and state that amounts are stored in integer paise.
+**[Adversarial review]** — M4. 'Add them to the Group too' exposes the full history (§ FR-9)  
+Fix: Show what joining exposes.
 
-**[Done-ness clarity]** — Group membership changes are undefined (§ FR-4/5/6/20)  
-Removing members, leaving, joining open Events, and deleting a Group are all unspecified.  
-Fix: Add consequences to FR-4.
+**[Adversarial review]** — M5. Participant removal can remove the payer (§ FR-9)  
+Fix: Allow removal only if absent from every record.
 
-**[Done-ness clarity]** — Mark as Paid is irreversible without the PRD saying so (§ FR-23)  
-The UX says 'no undo'. The PRD is silent.  
-Fix: Either state it as a deliberate limitation, or allow undo while the Event is open.
+**[Adversarial review]** — M6. The ₹0 floor on discounts breaks the exact-sum rule (§ FR-16)  
+Fix: Block the save and suggest By Contribution.
 
-**[Downstream usability]** — 'Settlement' means the act in the Glossary but the record in the addendum (§ Glossary vs addendum)  
-Architecture will name tables and APIs from one or the other.  
-Fix: Rename the addendum entity Transfer, add a Payment entity, and keep Settlement as the user-facing act only.
+**[Adversarial review]** — M7. The phone opt-in can be extracted, and leaks through the guest page (§ FR-3, FR-22)  
+Fix: Never show it on the guest page.
 
-**[Shape fit]** — Over length for the stakes, with the wrong things taking the space (§ §0, §2.2, §8)  
-The revision log and UI-level steps duplicate the memlog and EXPERIENCE.md.  
-Fix: Move the §8 changelog to .memlog.md, trim journeys to product-level beats, and add a short §6.3 'Privacy & trust'.
+**[Adversarial review]** — M8. Mark and undo authority undefined when no registered party (§ FR-28)  
+Fix: Whoever can mark can undo; the scope creator is the fallback.
 
-**[Adversarial review]** — M1. The money unit and rounding are unspecified (§ FR-12/15/16/24)  
-Fix: Use integer paise everywhere, and make split functions sum exactly to the input.
+**[Cross-document consistency]** — M1–M10. Old search wording; missing D1 choice in UJ-1; no Paid by selector, Stub UPI ID field, removal/leave controls, or OTP-limit states in EXP; guest-page no-UPI behaviour; missing link/code surfaces; DPDP note only in memlog; addendum and architecture memlog lag (§ EXP, addendum, arch memlog)  
+Fix: See the review file.
 
-**[Adversarial review]** — M2. Payer-absorbs-remainder breaks when the payer isn't in the split (§ FR-12/15/16)  
-Fix: Send the remainder to the first participant, and drop the absorb rule from custom mode.
+### Low (9)
 
-**[Adversarial review]** — M3. By Contribution with zero subtotals is undefined (§ FR-16)  
-Can divide by zero.  
-Fix: Participants with no items pay ₹0. Disable the option when the subtotal sum is 0.
+**[Decision-readiness]** — §8 Open line is stale (§ §8)  
+It says the medium and low findings are still to be worked through; commit 0619c3d resolved them.  
+Fix: Update the Open line to say that the 2026-12-20 re-validation findings are what's open.
 
-**[Adversarial review]** — M4. Itemized Expenses never reconcile to the bill (§ FR-14/15/16)  
-Fix: Optionally capture the printed total, require every item to be assigned, and decide on discounts.
+**[Strategic coherence]** — SM-C1 still treats closing as the good end state (§ §7 SM-C1)  
+'Fewer, fully-closed ones', yet closing no longer settles anything.  
+Fix: Say 'fully settled (every Balance ₹0)'.
 
-**[Adversarial review]** — M5. 'Minimum number of Transfers' is NP-hard as written (§ FR-24/25)  
-Fix: At most n−1 Transfers: exact for n ≤ 10, greedy otherwise.
+**[Done-ness clarity]** — A discount can push a share below ₹0 (§ FR-16)  
+Fix: Choose a rule: block the save, or redistribute.
 
-**[Adversarial review]** — M6. Group membership changes and non-members in Group Events are undefined (§ FR-4/5/6/9)  
-Fix: List non-members under 'Others', and block removal of a member with a balance.
+**[Done-ness clarity]** — Leaving a Group doesn't cover later Balance changes (§ FR-4)  
+Fix: Keep people who left as visible 'left' members while their Balance is non-zero.
 
-**[Adversarial review]** — M7. Expense deletion and participant removal are missing (§ §4.3)  
-Fix: Add FRs for both.
+**[Scope honesty]** — Former-member retention has no DPDP assumption tag (§ FR-7)  
+Fix: Tag it and index it.
 
-**[Adversarial review]** — M8. Close is irreversible and races with edits (§ FR-10/11/24)  
-Fix: Allow reopening, and make close atomic against writes.
+**[Downstream usability]** — Guest link per Stub vs per scope (§ Glossary, FR-18, FR-22)  
+Fix: Use one rule consistently.
 
-**[Adversarial review]** — M9. Real-time vs refresh is contradictory (§ UJ-1 vs UJ-5)  
-Fix: Say 'visible on next load', and fix UJ-1.
+**[Shape fit]** — Exact UI copy spread through the FRs (§ FR-1, FR-10, FR-18, FR-21, FR-22, FR-27)  
+Fix: Defer the copy to EXPERIENCE.md, as FR-7 already does.
 
-**[Adversarial review]** — M10. Account deletion with open balances is undefined (§ FR-7)  
-Fix: Block or warn while the balance is non-zero, and transfer ownership.
+**[Adversarial review]** — L1–L7. Frontmatter status, addendum lag, first-name collisions, creator succession, guest page wording, code vs link scope, 'final' label (§ various)  
+Fix: See the review file.
 
-**[Adversarial review]** — M11. 'Settled', 'fully settled' and 'awaiting close-out' are undefined (§ FR-20, FR-27, SM-C1)  
-Fix: Define them in the Glossary.
-
-**[Adversarial review]** — M12. Deep-link viability is assumed, not verified (§ FR-21)  
-Fix: Add a spike and fallbacks, and hide app icons on desktop.
-
-**[Cross-document consistency]** — M1. UJ-5's custom-amount step contradicts FR-12 (in both docs) (§ PRD UJ-5 · EXP UJ-5)  
-Fix: She enters three amounts and the fourth auto-fills.
-
-**[Cross-document consistency]** — M2. EXP UJ-4 step 3 wrongly cites FR-25 (§ EXP UJ-4)  
-Fix: Cite FR-5 instead; FR-25 belongs only in step 5.
-
-**[Cross-document consistency]** — M3. 'Net balance per member' means different things across docs (§ PRD FR-5 · EXP IA · mockup)  
-Fix: Pick one meaning and state it.
-
-**[Cross-document consistency]** — M4. The PRD narrows the Home digest rule, and neither doc defines it (§ PRD FR-27 · EXP IA)  
-Fix: Add FR-27 consequences for row types and the close-out rule.
-
-**[Cross-document consistency]** — M5. Who confirms a Guest Stub's payment is inconsistent (§ PRD FR-23 vs UJ-3)  
-Fix: Name exactly one role.
-
-**[Cross-document consistency]** — M6. Permissions are underspecified and differ between docs (§ PRD FR-4/9/11/12)  
-Fix: Add a permissions consequence block.
-
-**[Cross-document consistency]** — M7. The UX implies guest-link expiry that the PRD doesn't state (§ PRD FR-22 · EXP state table)  
-Fix: Add lifecycle consequences and a Share link control.
-
-**[Cross-document consistency]** — M8. Paying a creditor with no UPI ID is undefined (§ PRD FR-21/22/26)  
-Fix: Define the no-UPI state.
-
-**[Cross-document consistency]** — M9. NFRs live only in the UX (§ EXP a11y/responsive · UX log)  
-Fix: Add a short §6.3 'Quality floor'.
-
-**[Cross-document consistency]** — M10. Mark as Paid undo is stated only in UX and architecture (§ PRD FR-23)  
-Fix: State the rule in the PRD.
-
-**[Cross-document consistency]** — M11. Account deletion with open obligations is undefined (§ PRD FR-7)  
-Fix: Block deletion, or define a handover.
-
-**[Cross-document consistency]** — M12. Broken or stale journey traces (§ PRD §4.4, FR-26, §4.2)  
-Fix: §4.4 → UJ-5, and add the missing traces.
-
-**[Cross-document consistency]** — M13. The addendum's Settlement entity conflates the act and the instruction (§ addendum)  
-Fix: Split it into Transfer and Payment entities.
-
-### Low (10)
-
-**[Strategic coherence]** — SM-1 has no time window or revert definition (§ §7 SM-1)  
-'4 consecutive real shared expenses' has no window, and 'reverting' is undefined.  
-Fix: Add 'within 8 weeks of first use' and define a revert as any expense split or settled outside the app.
-
-**[Done-ness clarity]** — 'Events awaiting close-out' is undefined (§ FR-27)  
-Fix: Define it in FR-27.
-
-**[Done-ness clarity]** — FR-2 'personal info' is unbounded (§ FR-2)  
-Fix: Display name required; UPI ID optional; nothing else collected.
-
-**[Scope honesty]** — No [ASSUMPTION] tags despite the §0 convention (§ §0, §8)  
-Untagged premises: deep-link reliability, friends settling honestly, and SMS cost.  
-Fix: Tag 2–3 premises inline and list them in §8.
-
-**[Downstream usability]** — §4.4 realizes the wrong journey (§ §4.4, FR-12)  
-UJ-1 is Split by Items, and nothing traces to UJ-5.  
-Fix: Change §4.4 to 'Realizes UJ-5'.
-
-**[Downstream usability]** — FR-26 claims UJ-1, which never shows Generate QR (§ FR-26)  
-Fix: Add a Generate QR beat to UJ-1, or drop the trace.
-
-**[Adversarial review]** — L1. The Settlement model has fields the app can't know (§ addendum)  
-Fix: Drop method, and make confirmed_by a participant reference with confirmed_at.
-
-**[Adversarial review]** — L2. Partial payments aren't supported (§ FR-21/23)  
-Fix: Defer explicitly in §6.2.
-
-**[Adversarial review]** — L3. The document claims completeness it doesn't have (§ frontmatter, §8, SM-1)  
-Fix: Reopen §8.
-
-**[Cross-document consistency]** — L1–L15. Minor reference, naming and state gaps (§ various)  
-EXP IA is missing FR refs and a Creditor QR row; stale frontmatter; the backlog misses deferred items; the FR-19 trigger wording; Stub phone states and 'name required'; Stub deletion surface; partial FR-7 copy quote; contributors/participants; 'By Contribution' label; label casing; one vs several UPI IDs; the addendum 'method' field; the Home mockup; split edge cases; close confirmation.  
-Fix: See the review file for each fix.
+**[Cross-document consistency]** — L1–L13. Split rules, smaller states, claim details, Stub cleanup, former-member edge cases, citation gaps, terminology, backlog, housekeeping (§ various)  
+Fix: See the review file. All four mockups predate the 2026-12-20 revisions.
 
 ## Mechanical notes
 
-- FR-1–FR-27 are unique with no gaps. FR-26 and FR-27 are out of section order on purpose, and §8 explains why. All FR cross-references resolve.
-- 'Contributors' (UJ-1, FR-6, Glossary) and 'participants' are used interchangeably; use 'participants' throughout.
-- 'UPI ID' is singular in FR-3/21 but 'one or more UPI IDs' in the Glossary and addendum; pick one, or define a primary ID.
-- UJ-3's protagonist is unnamed, and UJ-4 lacks the persona/entry/path structure the other journeys use.
-- UJ-5 has Divya enter 2 of 4 amounts before auto-fill, but FR-12 requires all but the last (3 of 4). The same error is in EXPERIENCE.md.
-- UJ-1 says the Event appears 'the moment logging finishes', while UJ-5 says 'next time they open the app'. Without push notifications, the second is correct.
+- FR-27 has two 'Consequences (testable)' headings; merge them.
+- FR-26 to FR-29 sit out of section order on purpose, but the PRD no longer explains why. Add one line to §0.
+- The §8 assumption for FR-23 (honesty) has no inline tag in FR-23.
+- The guest link is called 'private' in some places and 'public' in others; pick one wording.
+- The 'Settlement' glossary entry no longer covers Mark as received; redefine it or drop it.
+- FR-7 keeps the 'first name', but FR-2 collects only a display name. Define first name, and how two 'Priya (left)' entries are told apart.
+- Addendum: Event lacks status history, Expense lacks a deletion record, and 'group 2 re-check' is an internal label.
 
 ## Reviewer files
 

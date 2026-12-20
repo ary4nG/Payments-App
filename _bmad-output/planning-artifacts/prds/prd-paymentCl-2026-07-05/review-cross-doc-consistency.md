@@ -1,7 +1,8 @@
 ---
 title: Cross-document consistency review — PRD vs UX vs Architecture vs Post-MVP backlog
-reviewed: 2026-12-19
-scope: prd.md + addendum.md (rev. 2026-12-13) against EXPERIENCE.md, DESIGN.md (behavioural claims only), mockups/ (as cues), UX .memlog.md, architecture .memlog.md, PostMvp/post-mvp-features.md
+reviewed: 2026-12-20
+supersedes: review of 2026-12-19
+scope: prd.md + addendum.md (rev. 2026-12-20, commit 0619c3d) against EXPERIENCE.md, DESIGN.md (behavioural claims only), UX .memlog.md, PRD .memlog.md, architecture .memlog.md, PostMvp/post-mvp-features.md. Mockups noted in one line only.
 method: read-only review; no documents edited
 ---
 
@@ -9,283 +10,238 @@ method: read-only review; no documents edited
 
 ## Verdict
 
-The 2026-12-13 revision closed the gaps it set out to close. UJ-5, FR-26 (Generate QR), FR-27 (Home digest), role-based Transfer rows, on-demand Group Settle up, saved Transfers, account deletion, phone-directory search, the negative-remainder guard and the decline-merge path all now match the UX spine. Every FR number cited in EXPERIENCE.md resolves to the right requirement, and post-MVP item 1 now correctly points at FR-11.
-
-The PRD still does not fully agree with the other documents. When it imported the architecture decision ("Transfers are saved when computed"), it created a conflict with the UX journeys. In UJ-1 and UJ-2, people pay and Mark as Paid while the Event is still **open**, before any Transfer exists. Nothing defines how those payments, or payments made at Group scope, are counted when Transfers are later computed. That is the core money-correctness rule, and it is undefined in both documents. A cluster of permission and lifecycle questions is also left unanswered: who may add participants, log expenses, confirm a Guest Stub's payment, and what happens when a creator deletes their account.
+The 2026-12-20 revisions fixed the core model in every spine. The Payment ledger, live Transfers, Group-only settling for Group Events, either-side marking with undo, guest links and claim codes, connection-only search, reopen and the "(left)" former member all read the same in the PRD and EXPERIENCE.md. Every FR reference in every document points at FR-1 to FR-29, and none is broken. What is left falls into three groups. A few EXP passages still describe the old flow: the guest's phone number is typed to create a Stub, and people are added by searching a "registered-user directory". Some new PRD rules have no UX surface yet: Paid by, a Stub's UPI ID, removing participants or members, OTP limits, and where Mark as received lives when Generate QR isn't there. The addendum and the architecture memlog also trail the latest decisions.
 
 | Severity | Count |
 |---|---|
 | High | 2 |
-| Medium | 13 |
-| Low | 15 |
-| Informational (no action needed) | 1 |
+| Medium | 10 |
+| Low | 13 |
 
-Location shorthand: **PRD** = `prds/prd-paymentCl-2026-07-05/prd.md`, **ADD** = `addendum.md` (same folder), **EXP** = `ux-designs/ux-paymentCl-2026-08-09/EXPERIENCE.md`, **DES** = `DESIGN.md` (same folder), **UXLOG** = UX `.memlog.md`, **ARCHLOG** = `architecture/architecture-paymentCl-2026-08-10/.memlog.md`, **PMVP** = `PostMvp/post-mvp-features.md`. Line numbers are as of this review.
+Location shorthand: **PRD** = `prds/prd-paymentCl-2026-07-05/prd.md`, **ADD** = `addendum.md` (same folder), **PRDLOG** = `.memlog.md` (same folder), **EXP** = `ux-designs/ux-paymentCl-2026-08-09/EXPERIENCE.md`, **DES** = `DESIGN.md` (same folder), **UXLOG** = UX `.memlog.md`, **ARCHLOG** = `architecture/architecture-paymentCl-2026-08-10/.memlog.md`, **PMVP** = `PostMvp/post-mvp-features.md`. Line numbers are as of this review.
+
+**Mockups (one line, as instructed):** all four mockups (`home-and-settlement`, `split-by-items`, `group-detail`, `final-settle-up`) predate the ledger, permissions, privacy and medium/low revisions. Examples: pairwise member rows, a "Settled" Transfer row, debtor-only marking, no Mark as received, undo, discount or Bill total, and Home as a Groups list. Refresh them after the spines settle. EXP L46 already says the spine wins.
+
+---
+
+## Resolved since last review (2026-12-19)
+
+- **H1 / H2** (no record for paying while an Event is open; Event and Group double-counting): fixed by the Payment ledger, live Transfers and Group-only settling (PRD Glossary, FR-23–25; ADD Payment; ARCHLOG override; EXP L82–83).
+- **M1** UJ-5 now has three entered amounts plus one auto-filled, in both docs.
+- **M2** EXP UJ-4 step 3 no longer cites FR-25.
+- **M3** FR-5 now defines a per-member Group Balance, and EXP matches (the mockup still differs).
+- **M4** FR-27 defines rows per scope and a 7-day, creator-only close prompt. EXP L100 matches.
+- **M5** Guest Stub Transfers are marked by the registered counterparty, with the creator as fallback (but see H2 below).
+- **M6** FR-28 roles table and FR-29 delete.
+- **M7** FR-22 link security and lifecycle.
+- **M8** A payee with no UPI ID (FR-21, EXP L92).
+- **M9** New §6.3 quality floor.
+- **M10** Undo by either side, plus payment history.
+- **M11** Creator handover on account deletion (FR-7).
+- **M12** Journey traces (§4.2, §4.4, FR-6, FR-8, FR-26).
+- **M13** ADD `Settlement` replaced by `Payment` plus derived Balance and Transfer.
+- **L4, L5** Phone-linked Stubs and invite states are gone. Stub name is required (Glossary, ADD).
+- **L7** FR-7 points to EXP for copy.
+- **L11** One UPI ID everywhere.
+- **L12** ADD `method` field dropped.
+- **L15** Close confirmation copy and reopen added (FR-10, EXP L81).
+- **Partly resolved, carried forward:** L1 (FR citations, now L6), L2 (stale logs: frontmatter fixed; historical memlog lines left as history), L3 (backlog, now L11), L6 (Stub cleanup surface, now L4), L8/L9/L10 (terminology, now L7–L9), L14 (split rules: done in PRD, still missing in EXP, now L1).
 
 ---
 
 ## High
 
-### H1. Payments made while an Event is open have no Transfer to attach to, and nothing says how close-time Transfers count them
-*Category: (2) PRD claim the UX doesn't support + (1) omission*
+### H1. EXP UJ-1 still creates the guest by typing their phone number, and neither doc offers a direct "Add as guest"
+*Category: old model in EXP + PRD/EXP disagreement*
+- **EXP** UJ-1 step 3 (L149): "Ary opens Add participant, types their full phone number, gets 'Not on the app yet', and taps 'Add as guest'."
+- **PRD** UJ-1 (L36): "Ary adds a temporary Guest Stub in their place". There is no phone number. Glossary L80 and FR-18 (L296): Stubs carry no phone number.
+- **PRD FR-9** (L181, L184) and **EXP** L76 offer "Add as guest" only as the not-found result of a search or full-number lookup.
+- **PRDLOG** L56 (H6): Stubs have no phone number, chosen to remove the wrong-number risk. The user specifically asked why the creator would need the guest's number at all.
+- **Problem:** The main journey still has the person adding type the guest's number, and both specs reach guest creation only through a failed lookup. A builder would ask for a phone number, or at least a failed search, before a Stub can exist. That brings back the thing H6 removed, and it also tells Ary whether Karan's number is registered.
+- **Fix:** In EXP UJ-1 step 3, write "types Karan's name; nobody he's connected to matches; taps **Add as guest** and enters the name". In PRD FR-9 and EXP L76, make **Add as guest** available in the add-participant sheet at all times (name only), as well as on a no-match result.
 
-- **PRD:** FR-21 (L237) lets a debtor open the settlement screen "from the participant's own balance row while an Event is open". FR-23 (L242–245) covers Mark as Paid. The FR-25 note (L274) says "Transfers are saved when computed (on Event close or Group Settle up)". UJ-1 Resolution (L38): Ary closes "once he's confident everyone's settled", and then everyone sees "who pays whom". §8 (L318) says no open questions remain.
-- **ADD:** The `Settlement (a Transfer)` entity (L30) exists only as "one row of Net Settlement Engine output, saved when computed (Event close, or Group Settle up)", and `confirmed` lives on that row.
-- **EXP:** In the IA, the Settlement screen is reached from the "Event detail balance row tap (own balance)" (L37). In UJ-2 (L156–167), Priya pays and marks paid on an open Event. In UJ-1 step 11 (L152), Ary closes days later, after everyone has settled. Balances while open are "live/provisional" (L95). The final settle-up mockup shows a "Settled" row, but the spine never defines that state.
-- **ARCHLOG:** L9–10 resolved "persist Transfers at computation time" but did not address payments made before any computation.
-
-**Problem:** The main journey (UJ-2) records a Mark as Paid before any Transfer exists, so the addendum's data model has nowhere to store it. At close, the engine then computes Transfers. Neither document says whether it works on gross balances, which would re-ask Priya for ₹847 she already paid, or on balances net of confirmed payments. UJ-1's "close once everyone's settled" would then produce an empty or all-settled list. No document defines that list, or what a paid Transfer row shows (mockup: "Settled", no button).
-
-**Suggested fix (PRD + addendum, then echo in EXP):**
-1. Separate the two concepts. A **Payment** (the glossary's "Settlement", the act) is a confirmed debtor→creditor amount with a scope reference. A **Transfer** is an engine instruction. Add FR-23 consequences: a Mark as Paid on an open Event records a Payment against that pairwise debt; balances always equal expense shares minus confirmed Payments.
-2. FR-24: Transfers at close are computed on balances net of all confirmed Payments. If every balance is already zero, the settle-up view says so ("Everyone is settled up. No transfers needed.").
-3. FR-24 consequence: a Transfer row that has been marked paid shows the "settled up" status and no action button. Add this row state to EXP State Patterns.
-4. Remove the "no open questions remain" claim in §8 until this is resolved.
-
-### H2. Event-scope and Group-scope settlement can double-count the same debt, and Group recomputation is undefined
-*Category: (2) PRD claim the UX doesn't support + (1) omission*
-
-- **PRD:** FR-5 (L121–122) aggregates "across every Event ever logged". FR-24 (L260–265) computes per-Event Transfers on close. FR-25 (L267–274) computes "independent of any single Event's state". The FR-25 note: "A Transfer already marked paid stays paid even if a later computation would pair people differently."
-- **ADD:** L30 `scope (Event | Group)` has no reference to *which* Event or Group.
-- **EXP:** The Group "Settle up" row (L81) works "across the Group's full history independent of any single Event's status". The UJ-4 Resolution (L185) is the same.
-- **ARCHLOG:** L10: paid state is "independent and stable even if a later recomputation (e.g. after new expenses are logged)" produces a different pairing.
-
-**Problem:** A Group-nested Event that is closed produces its own Event Transfers. The same debts also feed the Group "Settle up" Transfers. If Priya pays the Event Transfer, nothing says the Group aggregate drops by that amount, and the reverse case is equally undefined. Each Settle up tap computes and saves a new set of Transfers. The old *unpaid* Transfers are not said to be voided, superseded or kept. Keeping a paid Transfer "paid" while a new computation ignores it either double-counts the payment or drops it. FR-5's running balance can never reach zero unless Payments from both scopes are subtracted.
-
-**Suggested fix (PRD FR-5/24/25, addendum):**
-1. Make one Payment ledger the single source of truth (see H1). The Event balance, the Group aggregate (FR-5) and both Transfer computations all equal expense shares minus *all* confirmed Payments between those people within that scope. A Payment made against an Event Transfer reduces the Group aggregate, and vice versa.
-2. FR-25 consequence: a new Settle up computation voids every unpaid Transfer from the previous Group computation. Paid Transfers stay as Payments and are already reflected in the input balances.
-3. Add `scope_id` (event_id | group_id) to the addendum entity.
-4. State explicitly whether Group Settle up includes closed Events whose Event Transfers are still unpaid. Recommended: yes, through the shared ledger. Record this as an ARCHLOG decision.
+### H2. Mark as received has no reachable control in two cases the PRD requires
+*Category: PRD/EXP disagreement + internal PRD contradiction*
+- **Creditor with no UPI ID.** PRD FR-26 (L367): Generate QR is replaced by "Add your UPI ID to get paid", and "Mark as received stays available". It doesn't say where. EXP L39 and L91 replace the whole Creditor QR view, and EXP L79 hosts Mark as received only in that view. In EXP, a creditor with no UPI ID who is paid in cash cannot record it.
+- **Creator fallback.** PRD FR-23 (L350), FR-28 (L221) and EXP L79: for a Transfer with a Guest Stub or former member, the Event or Group creator is the fallback marker. Examples are Stub ↔ Stub, or Stub ↔ former member. But PRD FR-24 (L381) and EXP L82 give "no action if the viewer is neither party", which is exactly the creator's position in those Transfers.
+- **Problem:** In both cases nobody can record the payment, so the scope can never reach "Settled up". The no-UPI case is common, because UPI ID is optional.
+- **Fix (PRD FR-24/26, then EXP L39, L79, L82, L91):** Give the creditor's row **Mark as received** directly, next to Generate QR or in its place when there is no UPI ID. Add a rule: "When neither party can mark (a Stub or former member on both sides), the Event or Group creator sees **Mark as paid for them** on that row." State it as an exception to the neither-party rule in FR-24.
 
 ---
 
 ## Medium
 
-### M1. UJ-5's custom-amount step contradicts the FR-12 auto-fill rule (in both docs)
-*Category: (1)/(2) journey contradicts FR*
-- **PRD:** UJ-5 Path (L60): "enters amounts for two people; the last person's amount auto-fills as the remainder". FR-12 consequence (L173): the payer enters amounts for **all but the last** participant.
-- **EXP:** UJ-5 step 6 (L196) enters two amounts, then "the last (fourth) participant's amount auto-computes". The UJ-5 Failure line (L202) talks about over-entering "the first three amounts".
-- **Problem:** UJ-5 has four participants (Divya and three roommates). Entering two leaves the third unset, so the journey describes a state FR-12 makes unreachable. EXP is also inconsistent with itself (two vs three entered).
-- **Fix:** In both docs, say she enters three amounts and the fourth auto-fills. Alternatively, define that the payer's own share is the auto-filled "last" field and say so in FR-12.
+### M1. EXP still describes adding people as searching the whole user directory
+*Category: old model in EXP*
+- **EXP** IA Add participant (L36): "Phone-number search against the registered-user directory". UJ-5 step 3 (L198): "via phone-number search against the registered-user directory".
+- **EXP** L76 and **PRD** FR-9 (L180–183) instead say: a dropdown of people you share a Group or Event with, plus an exact 10-digit lookup with a masked result. PRDLOG L57 says EXP was "synced" for this.
+- **Fix (EXP):** L36: "Suggestions from people you share a Group or Event with; anyone else by full 10-digit number (one masked match); or Add as guest". L198: "picks her roommates from the suggestions (they already share a Group or Event) or enters each full number" (FR-9). Optionally make PRD UJ-5 (L65) say the same.
 
-### M2. EXP UJ-4 attributes the everyday Group number to the Net Settlement Engine (FR-25), contradicting on-demand Settle up
-*Category: (3) stale/incorrect FR reference + (1) contradiction*
-- **EXP:** UJ-4 step 3 (L183): the headline number is "computed by the Net Settlement Engine at the Group-aggregate level … (FR-5, FR-25)". The same doc (L81) says the everyday view is a per-member net balance and the engine runs only on the Settle up tap.
-- **PRD:** FR-25 consequence (L271): "The computation runs on demand … The everyday Group view shows only each member's net balance (FR-5)."
-- **Fix (EXP):** Reword step 3 to say the number is "the sum of his balances across every Event in the Group (FR-5)" and drop FR-25 there. FR-25 belongs only in step 5.
+### M2. Both UJ-1s add a non-member guest to a Group Event without the D1 choice, and UJ-3 shows Event context for what is a Group link
+*Category: journey contradicts an FR (both docs)*
+- **PRD FR-9** (L185) and **PRDLOG** L61 (D1): a non-member is never added to a Group Event without joining the Group. The person adding chooses **Add them to the Group too** or **Start a separate Event**.
+- **PRD** UJ-1 (L36) and **EXP** UJ-1 step 3 (L149) add Karan's Stub straight into the Group Event.
+- **PRD FR-22** (L344): one link per guest per settlement place, and Group Events settle through the Group. Yet PRD FR-22 (L340) and **EXP** UJ-3 step 3 (L178) both show "You owe Ary ₹300 for Goa Dinner", which is the Group Event's name.
+- **Consequence the journeys hide:** once Karan joins the Group, his Stub persists indefinitely (FR-20, L317).
+- **Fix (both docs):** In UJ-1, add the beat "Karan isn't in the Group, so Ary picks **Add them to the Group too**". In UJ-3 and the FR-22 example, use the Group name ("You owe Ary ₹300 in Goa Crew"), or keep the Event name only for a standalone-Event example.
 
-### M3. The meaning of "net balance per member" differs between PRD, spine and mockup
-*Category: (1) omission / ambiguity*
-- **PRD:** FR-5 (L122) is "running net balance per member". UJ-4 (L55) is "one aggregate net number — what he owes or is owed".
-- **EXP:** In the IA, Group detail shows "aggregate net balance per member" (L31). UJ-4 (L183) is the viewer's single number. In `mockups/group-detail.html`, member rows are viewer-relative pairwise ("Priya ₹430 owes you", "Rohan ₹90 you owe"), and the headline "You're owed ₹690" is their sum.
-- **Problem:** Each member's absolute net position in the Group and viewer-relative pairwise balances are different computations with different data needs. Pairwise balances need a pairwise ledger and are not minimised. The mockup is "a cue, not the contract", but the contract itself is ambiguous.
-- **Fix (PRD FR-5):** Pick one meaning and state it. Recommended: the viewer's own net headline, plus a per-member row showing what that member owes or is owed *relative to the viewer*, derived from pairwise debts net of Payments. Mirror the wording in EXP L31.
+### M3. EXP has no Paid by selector
+*Category: omission in EXP*
+- **PRD** FR-12 (L242), FR-28 (L215) and FR-17 (L291): the person logging chooses **Paid by**, defaulting to themselves, and it can be any participant, including a Guest Stub. Each Expense has exactly one payer (L245).
+- **EXP** Add expense IA rows (L34–35), split-method selector (L70) and amount field (L71) have no payer control. L71 and L74 still assume the payer is the person logging. EXP L102 mentions "whoever paid it" only for edit rights.
+- **Fix (EXP):** Add a Paid by control to both Add expense surfaces (default: the person logging; any participant, Stubs included). Note that the leftover paise follow the chosen payer.
 
-### M4. Home digest: the PRD narrows the "awaiting close-out" rule, and neither doc defines it
-*Category: (2) PRD claim not supported + (1) omission*
-- **PRD:** FR-27 (L101): "Events **they created** that are awaiting close-out". The granularity of "balances they owe / owed to them" is not stated.
-- **EXP:** IA Home (L29) and UXLOG L17 say only "events awaiting close-out". Group detail is reached from a "Home digest row" (L31), which implies Group rows as well as Event rows. The Home mockup shows a global "Across everything, you're owed ₹410 net" plus a Groups list, not a digest.
-- **Problem:** "Awaiting close-out" has no trigger: any open Event the user created, or one whose balances are all zero? Rows could be per Event, per Group or per person. The creator qualifier is a reasonable inference (only creators can close) but it is not in the UX.
-- **Fix:** Add FR-27 consequences covering (a) row types: one row per Event or Group with a non-zero balance for the viewer; (b) the "awaiting close-out" rule: open Events the viewer created where every balance is zero, or all open Events they created (pick one); (c) whether a global net line appears. Update EXP L29 to carry the creator qualifier.
+### M4. A Guest Stub's optional UPI ID is missing from EXP
+*Category: memlog decision (H4, PRDLOG L52) not reflected in EXP*
+- **PRD** FR-17 (L292) and Glossary (L80): anyone who can add the Stub can enter an optional UPI ID at creation or later, so others can pay the Stub through the usual link and QR. Stubs don't get the phone-number option.
+- **EXP** L76: "Guest Stub creation (name required; no phone field)". There is no UPI ID field, and no way to edit it on the Stub row (L77). UXLOG L42 (payee sync) doesn't list it.
+- **Fix (EXP):** L76: "name required; optional UPI ID; no phone field". L77: an **Edit UPI ID** action on the Stub row for anyone who can add the Stub.
 
-### M5. Who confirms a Guest Stub's payment is inconsistent (in both docs)
-*Category: (4) terminology drift + (1) omission*
-- **PRD:** FR-23 (L243) says "the Event/Group creator marks it". UJ-3 Resolution (L53) says "Ary (or whoever created the stub)". FR-17 (L210) says the Event/Group creator creates Stubs.
-- **EXP:** Mark as Paid (L77) is "Event/Group creator". UJ-3 step 5 (L175) is "Ary (or whoever created the Stub)". No surface or row hosts the "Mark as paid on their behalf" control: the IA has none, and the Final settle-up and Group Settle up rows don't mention it.
-- **Problem:** "Event creator", "Group creator" and "Stub creator" diverge in two cases. (1) A Group-member Stub is auto-added (FR-6) to an Event that a different member creates. (2) A Group-scope Transfer has the Stub paying someone other than the Group creator. The creditor in the Transfer is arguably the natural confirmer, but FR-26 says creditors never confirm.
-- **Fix (PRD FR-23, then EXP):** Name exactly one role and add it to the glossary. Options: the creator of the Event or Group the Transfer belongs to, or the creditor of that Transfer as a deliberate exception to FR-26. Specify where the control appears, for example on the Stub's row in Event detail and in settle-up views. Align the UJ-3 text in both docs.
+### M5. EXP has no controls for removing participants or for leaving or removing Group members
+*Category: omission in EXP*
+- **PRD** FR-9 (L177), FR-4 (L144) and FR-28 (L218–219): the Event creator removes a participant who has no shares. The Group creator removes a member, or the member leaves, only at a ₹0 Group Balance.
+- **EXP:** no IA row, component or state covers Remove, Leave group, or the blocked case ("Priya can't be removed while she owes ₹500").
+- **Fix (EXP):** Add Remove (creator only) to participant and member rows and **Leave group** to Group detail. Add a state for each blocked case, with plain copy giving the reason and the amount.
 
-### M6. Participant, expense and Group-membership permissions are underspecified and differ between docs
-*Category: (1) omission / (2) PRD claim not reflected*
-- **PRD:** FR-9 (L144) says "The **Event creator** can add participants". FR-17 (L210) says the Event/Group creator adds Stubs. FR-4 (L115) says "A User can create a Group and add members", which is open to any user. FR-11 (L158) uses the passive "can be edited", so it is unclear by whom. FR-12/14 assume "the payer" logs, so logger = payer and there is no payer selector. PMVP item 1 (L14) says "the payer edits".
-- **EXP:** Add participant is reachable from Event detail and Group detail (L36) with no role gate. It can also be opened inline from Add expense (L42), which any participant may reach. Event detail's "Add expense" (L33) has no role gate. Editing (L97) has no role gate.
-- **Missing everywhere:** deleting an expense; whether a non-payer can log an expense someone else paid; removing or leaving a Group member and renaming a Group ("manage" in FR-4 is undefined); whether members added to a Group later join its open Events (FR-6 only covers "current" members at creation).
-- **Fix (PRD):** Add a short permissions consequence block. Recommended starting point: any participant may log an expense and selects the payer (default: themselves); the logger or payer may edit and delete while the Event is open; only the creator adds or removes participants. Define Group member removal, or list it as out of scope in §6.2. Mirror role gates in the EXP IA and Component Patterns.
+### M6. OTP limits and the sign-up pause have no UX state, and the EXP wording conflicts with them
+*Category: PRD/EXP disagreement*
+- **PRD** FR-1 (L102–104): at most 3 OTPs per number per 10 minutes, plus device and network limits. A daily SMS cap pauses sign-up with "Sign-up is busy right now. Try again later."
+- **EXP** L90: only the resend cooldown, plus "no silent retry limit shown as an error wall". That reads as if there were no hard limit.
+- **Fix (EXP L90):** Add the limit-reached state (for example, "Too many codes requested. Try again in 10 minutes.") and the PRD's sign-up-paused copy. Reword "no … error wall" to "limits are explained in plain copy, never as a generic error".
 
-### M7. The Guest settlement link lifecycle and sharing surface are undefined, and the UX implies expiry the PRD doesn't state
-*Category: (1) omission + (4) drift*
-- **PRD:** FR-22 (L240) is a "public, no-login settlement page reachable via a shareable link" with "event context". UJ-3 (L51): "Ary shares a QR code **or** link".
-- **EXP:** State "Invalid/expired Guest settlement link" (L105): "ask whoever sent it to share a new one". This implies links can expire or be regenerated. UJ-3 step 1 (L171) shares "the Guest Stub's settlement link", which is per Stub. No IA surface or control exists for getting or sharing the link.
-- **Problem:** The no-install guest path is the subject of SM-2, yet neither doc says (a) whether a link is per Stub, per debt or per Transfer, which matters when a Stub owes two people or has debts in several Events; (b) what "event context" shows for a Group-scope Transfer; (c) whether and when links expire or can be revoked; (d) where the creator copies or shares the link, or shows a QR of it; (e) what the page shows once the debt is marked paid.
-- **Fix (PRD FR-22 consequences, plus an EXP control):** Recommended: one link per unpaid Transfer or pairwise debt, regenerated by the creator, which invalidates the old one; it stops working once marked paid; "Share link" on the Stub's row uses the OS share sheet or copy. Choose "link" or "link + QR" and align UJ-3 in both docs.
+### M7. The guest page's behaviour for a payee with no UPI ID, or one who opted in to phone payments, is undefined, and the reused copy is wrong there
+*Category: PRD omission reflected in EXP*
+- **PRD** FR-22 (L340, L344) shows "the same QR code and per-app deep links as FR-21" and lists the payee's name and UPI ID. It doesn't cover a payee with no UPI ID. FR-3 (L117) and §6.3 (L436) only allow the phone number on the settlement screen (FR-21). They don't say whether a public, no-login page may show it.
+- **EXP** uses one Settlement module for both pages (L78). Its no-UPI state (L92) says "…then tap Mark as Paid" and may show the phone number. The guest page has no Mark as Paid (EXP L79, L180), and L78's fixed layout still lists "Mark as Paid action".
+- **Fix (PRD FR-22, then EXP L78/L92):** Decide whether an opted-in phone number may appear on the guest page. Recommended: no, because anyone holding the link can see the page. Give guest-page no-UPI copy without Mark as Paid (for example, "Ary hasn't added a UPI ID. Pay another way and let Ary know."). Mark Mark as Paid in L78 as "authenticated settlement screen only".
 
-### M8. Paying a creditor who has no UPI ID is undefined
-*Category: (1) omission*
-- **PRD:** FR-3 (L95–98) covers only the payee-side message. FR-21, FR-22 and FR-26 all assume a payee UPI ID.
-- **EXP:** "No UPI ID set" (L89) appears on "Profile, and anywhere the user would otherwise be shown as payable". Neither the Settlement module (L76), the Guest page nor Generate QR (L80) defines its no-UPI state.
-- **Fix (PRD FR-21/22/26 consequence, plus an EXP state):** For example: "If the payee has no UPI ID, the settlement screen shows the amount and 'Ary hasn't added a UPI ID yet', with no QR or app icons. Mark as Paid stays available (cash or other payment). Generate QR is hidden for a creditor with no UPI ID."
+### M8. EXP lacks several guest-link and claim-code surfaces the PRD specifies
+*Category: omission in EXP*
+- **PRD** FR-18 (L300–301) and FR-22 (L344–346) specify:
+  - the code shown on the guest's own page;
+  - one link per guest per settlement place;
+  - an "Updated 20 Dec" stamp;
+  - "You're all settled up" when the Balance is ₹0;
+  - **Get a new link** available to any registered participant.
+- **EXP:**
+  - The Guest settlement page row (L40) doesn't mention the claim code, the **Use the app to keep track of this yourself** call to action (only implied by L42), the Updated stamp, or the settled state.
+  - **Get a new link** appears only as a past event in L104, with no surface or control.
+  - **Share link** on a Stub row (L77) doesn't say which link it shares when the Stub belongs to more than one settlement place.
+- **Fix (EXP):**
+  - L40: add the claim call to action and code, the Updated stamp, and a "You're all settled up" state.
+  - L77: add **Get a new link**. When a Stub has more than one settlement place, have Share link ask which one, or share the link for the place being viewed.
 
-### M9. Non-functional requirements live only in the UX, and the PRD has no NFR section
-*Category: (1) omission*
-- **EXP:** Accessibility floor (L117–127): WCAG AA, including on the public guest page, ≥44px targets, focus states, tab order. Responsive (L129–136): authenticated surfaces must work at desktop width, and the guest link must work on WhatsApp Web. Offline (L104): no silent write failure, inline retry. Cold load (L90).
-- **UXLOG:** L9: light and dark mode designed from the start.
-- **PRD:** None of these appear. §6.1 lists only features.
-- **Problem:** Story and test generation from the PRD will miss them. The desktop guest case also raises an unaddressed behaviour: per-app deep-link icons don't work on desktop, so should they be hidden there?
-- **Fix (PRD):** Add a short §6.3 "Quality floor" that lists these as testable statements, pointing at EXP for detail. Decide how deep-link icons behave on non-mobile user agents.
+### M9. The DPDP Act check on account deletion is recorded only in the memlog
+*Category: memlog decision not reflected in the docs*
+- **PRDLOG** L65 (D3): "Noted DPDP Act erasure versus legitimate retention; check before launch."
+- **PRD** §8 assumptions index (L453–456), FR-7 and ADD say nothing about it.
+- **Problem:** Keeping a first name and shares after an erasure request is a legal judgement. If it isn't in the PRD's open items, it won't reach architecture or launch planning.
+- **Fix (PRD §8):** Add `[ASSUMPTION] FR-7: keeping a deleted user's first name and shares in others' records is permitted retention under the DPDP Act 2023. Confirm before launch.` Optionally add the same note to ADD `User`.
 
-### M10. Whether Mark as Paid can be undone is stated only in UX and architecture
-*Category: (1) omission*
-- **EXP:** "Settlement — settled" (L103): "No confirmation step, no undo shown — it's a direct fact-state flip."
-- **ARCHLOG:** L10: paid state is "stable".
-- **PRD:** FR-23 (L242–245) is silent.
-- **Problem:** A mis-tap permanently records a payment that was never made. Combined with FR-11 edits and the PMVP item 1 limitation, the error cannot be corrected.
-- **Fix (PRD FR-23 consequence):** State the rule explicitly: either "irreversible in MVP; a known limitation, see PMVP" (and add it to the backlog), or allow the confirmer to undo while the Event is open.
-
-### M11. Account deletion with open obligations and creator-only powers is undefined
-*Category: (1) omission*
-- **PRD:** FR-7 (L127–131) covers only how history displays. FR-10 (only the creator can close), FR-17 and FR-23 (only the creator marks Stubs paid) all depend on the creator still existing.
-- **EXP:** The Delete account flow (L82) and the Former member state (L101) say the same.
-- **Problem:** If a creator deletes their account, their open Events can never be closed and their Stubs' debts can never be confirmed. Outstanding balances to and from the deleted user have no defined state.
-- **Fix (PRD FR-7 consequences):** Either block deletion while the user has non-zero balances or open Events they created ("Settle or close these first"), or define a handover (for example, the Group creator inherits the role, or open Events auto-close). Mirror the result in the EXP confirmation copy.
-
-### M12. Broken or stale journey traces in the PRD
-*Category: (3) broken references*
-- **PRD:** §4.4 Split by People (L165) says "Realizes UJ-1", but UJ-1 is Split by Items; the People-split journey is **UJ-5**. No FR or section anywhere says "Realizes UJ-5" (FR-8, FR-9, FR-12 and FR-13 all should). FR-26 (L248) says "Realizes UJ-1", but no journey step uses Generate QR. §4.2 (L110) traces only UJ-4, although UJ-1 attaches a Group (FR-6).
-- **Fix:** §4.4 → "Realizes UJ-5". Add UJ-5 to FR-8, FR-9 and §4.3. Add UJ-1 to §4.2 and FR-6. Either add an in-person Generate QR beat to UJ-1 or UJ-4, or change FR-26's trace to "supports UJ-1/UJ-4 settle-up views".
-
-### M13. The addendum entity name `Settlement` conflates the glossary's Settlement (act) and Transfer (instruction)
-*Category: (4) terminology drift*
-- **PRD glossary:** Transfer (L75) is an engine instruction. Settlement (L76) is "the act of a debtor paying a Transfer via UPI and manually marking it paid".
-- **ADD:** L30 `Settlement (a Transfer)` combines the two into one row.
-- **ARCHLOG:** L9 calls this fork the source of the original architecture question.
-- **Problem:** This conflation is what hides H1 and H2.
-- **Fix (ADD):** Rename the entity `Transfer` (scope, scope_id, from, to, amount, status: open | paid | void). Add a separate `Payment` (from, to, amount, scope_id, confirmed_by, confirmed_at, optional transfer_id). Keep the glossary as the naming authority.
+### M10. The addendum data model and the architecture memlog trail the latest decisions
+*Category: memlog decisions not reflected in ADD and ARCHLOG*
+- **ADD** `Event` (L44) is `status: open | completed`, with no close/reopen history. D2 and FR-10 (L194) require "Closed by Ary · 20 Dec · Reopened by Ary · 22 Dec".
+- **ADD** `Expense` (L45) has no discount, bill_total or unaccounted fields (D4, FR-16 L277–278), and doesn't say whether FR-29 deletion is a hard delete or a soft delete.
+- **ADD** `Group` and `Event` have no membership or participant join with `added_at`. FR-7 (L164) hands the creator role to the participant or member "added earliest".
+- **ARCHLOG** override (L12) lists Payment fields without `undone_by` / `undone_at`. It records nothing about GuestLink and claim codes, SMS invites being removed, or the former-member erasure model. Its extraction entry (L8) still lists "SMS invite" as an external integration.
+- **Fix:**
+  - ADD: add an `EventStatusChange` record (or closed_by/at and reopened_by/at fields), Expense discount, bill_total and unaccounted fields, a `deleted_at` on Expense (or an explicit hard-delete rule), and membership `added_at`.
+  - ARCHLOG: append one 2026-12-20 override covering Payment undo fields, GuestLink plus claim code, no SMS except OTP, and former-member erasure.
 
 ---
 
 ## Low
 
-### L1. EXP IA and Component FR references are incomplete
-*Category: (3)*
-- EXP IA "Settlement screen" (L37) lists only the own-balance-row entry. It is missing "Pay via UPI" from Event and Group settle-up views, which the PRD FR-21 (L237) and EXP L80 both include. The Generate QR creditor view and the Group settle-up Transfer list are not IA surfaces.
-- The Group "Settle up" component (L81) cites only FR-25. It should also cite FR-26 (Generate QR applies to Group rows too) and FR-21.
-- Add participant from Group detail (L36) cites FR-9, which is Event-only. It should cite FR-4.
-- **Fix (EXP):** Add the second entry point and a "Creditor QR view" IA row (FR-26). Add FR-21 and FR-26 to L81 and FR-4 to L36.
+### L1. EXP omits split rules the PRD now states
+- **PRD** FR-12 (L247–248): whole paise, with paise shown when non-zero; leftover paise go to the first participant when the payer isn't splitting. FR-15 (L269): every item must be assigned before saving. FR-16 (L276–278): By Contribution gives ₹0 to someone with no items and is unavailable when there are no subtotals; no share below ₹0 after a discount; Unaccounted can be negative.
+- **EXP** L71, L74 and L75 state only "payer absorbs" and say nothing about the other rules. L207 points to a "Split by Items remainder rule" that EXP never states.
+- **Fix:** Add these clauses to EXP L71, L74 and L75, citing FR-12, FR-15 and FR-16.
 
-### L2. Stale frontmatter and decision-log lines
-*Category: (3)*
-- EXP frontmatter `updated: 2026-08-10` (L5), although the file was edited on 2026-12-13 to add FR-26 and FR-27 references. UXLOG has no entry for that edit.
-- UXLOG L28 still says "PRD only defines UJ-1 through UJ-4 … worth a PRD update". This is now resolved.
-- PMVP frontmatter `updated: 2026-07-05` (L5), despite the 2026-12-13 FR-8→FR-11 fix.
-- The PRD `.memlog.md` line "FR-8 accepts the known limitation" and UX `reconcile-prd.md` "FR-8/FR-11 edit-after-settlement" use pre-renumbering numbers. These are historical logs, so annotate rather than rewrite.
-- **Fix:** Bump the `updated` dates. Append a UXLOG event recording the FR-26/27 reference edit and the UJ-5 resolution.
+### L2. Smaller PRD states with no EXP treatment
+- The daily lookup limit (FR-9 L182).
+- One Home row per Group or standalone Event (FR-27 L123).
+- What a deleted Expense leaves behind, with payers shown as owed back (FR-29 L228), and whether delete asks for confirmation. Neither doc says.
+- Close or reopen rejected when it collides with an expense save (FR-10 L195).
+- The Event detail IA row (EXP L33) lists "Close event" but not "Reopen event".
+- **Fix:** Add a one-line state or IA note for each in EXP. Decide on delete confirmation in both docs.
 
-### L3. The post-MVP backlog is missing items the PRD and UX defer
-*Category: (1)*
-- PRD §6.2 (L301) says creditor-side acknowledgement is "skipped for MVP", and UXLOG L38 says "skipped for now". Both read as deferred, but neither is in PMVP.
-- Device contacts access (L302) is not marked deferred or rejected.
-- UX-deferred items are not in PMVP: a desktop layout (EXP L131) and draft recovery (EXP L154). Mark-as-Paid undo (M10) would also belong here if it is deferred.
-- **Fix:** Add backlog entries. Alternatively, mark each PRD §6.2 item explicitly as "rejected" or "deferred → PMVP item N".
+### L3. Claim details are thinner in EXP, and combined-claim undo is undefined in both docs
+- **PRD** FR-19 (L308): if the claiming User is already a participant, the shares are combined. EXP L42 says only "moves the Stub's history".
+- Neither doc says how **Undo claim** (PRD L310, EXP L103) separates shares that were combined.
+- **Fix:** Add the combine rule to EXP L42. In PRD FR-19, either record which shares came from the Stub so undo can restore them, or block undo after a combine.
 
-### L4. The FR-19 trigger differs between docs
-*Category: (2)*
-- **PRD:** FR-19 (L216): "If the **invited** phone number signs up".
-- **EXP:** IA (L40): "if their phone number matches an existing Guest Stub", which covers any phone-linked Stub whether invited or not.
-- Neither doc covers several Stubs (created by different people) sharing the same number.
-- **Fix:** Make PRD FR-19 say "a phone number linked to one or more Stubs". Add a consequence that each matching Stub is offered once, or all are offered in one prompt.
+### L4. Stub cleanup surface and deleted-Stub display
+- **EXP** L105 still places cleanup in "Group/Event member management", which isn't in the IA, and doesn't limit it to the creator.
+- **PRD** FR-20 (L316, L318) puts it on "the Stub's row in that Event", offered to the Event or Group creator.
+- Neither doc says how a deleted Stub appears in that Event's past Expenses.
+- **Fix:** Align EXP L105 with FR-20. Give the deleted Stub's name a display rule in both docs, for example "Karan (guest, removed)".
 
-### L5. Guest Stub phone and invite states are inconsistent, and the name requirement is missing
-*Category: (1)/(4)*
-- EXP Guest Stub marker (L75) shows "Invite sent" / "No phone linked". EXP State (L98) says "otherwise no phone-linked indicator at all". Neither covers a Stub with a phone linked but no invite sent.
-- EXP L74 requires a name (phone optional). PRD FR-17 (L210) and ADD `GuestStub` (L25) don't mention a name.
-- **Fix:** Settle the three states (no phone / phone linked / invite sent) in EXP. Add "name required" to FR-17 and `name` to the ADD GuestStub entity.
+### L5. Former-member edge cases
+- **PRD** FR-6 (L153) auto-adds "all current Group members" to new Group Events, but FR-7 (L159) says a former member can't be added to anything new. FR-6 should exclude former members.
+- Neither doc shows the new creator that they now hold the role after a handover (FR-7 L164).
+- **Fix:** Add the exclusion to FR-6. Add a one-line EXP note ("You're now the creator of Goa Dinner") or state that no notice is shown.
 
-### L6. Stub deletion: no surface, an extra condition in the example, and no history rule
-*Category: (1)/(2)*
-- EXP L100 places the cleanup option in "Group/Event member management", a surface that doesn't exist in the IA.
-- The PRD FR-20 example (L225) adds a "completed" condition that the rule (L222) doesn't contain.
-- Neither doc says how a deleted Stub appears in past expenses (compare the FR-7 placeholder).
-- **Fix:** Name the surface (for example, the Stub's row in Event detail). Align the FR-20 example with the rule or add "completed" to the rule. Reuse the former-member placeholder for deleted Stubs.
+### L6. FR citation gaps (none broken)
+- **EXP** L36 cites FR-18 (guest link and claim code), which isn't needed for adding someone, and lacks FR-4 for adding from Group detail.
+- **EXP** L83 lacks FR-26 and FR-21, though Group rows use Generate QR and Pay via UPI.
+- **EXP** L33 lacks FR-25, FR-28 and FR-29.
+- **Fix:** Adjust the citations.
 
-### L7. The FR-7 confirmation copy is quoted incompletely
-*Category: (4)*
-- PRD L131 quotes "Your name will show as removed … can't be undone". The EXP L82 copy starts "Your account will be deleted." first.
-- **Fix:** Quote the EXP copy in full, or paraphrase without quotation marks and point to EXP.
+### L7. Terminology: participant and split labels
+- **EXP** UJ-1 step 2 (L148) says "Event contributors". PRD switched to "participants" (PRDLOG L60), and "contributor" collides with Split by Contribution.
+- **EXP** UJ-1 step 6 (L152) says "**Custom Split**". PRD UJ-1 (L36) and EXP L74 say "Custom".
+- **PRD** Glossary (L79) and FR-16 (L272–276) say "By Contribution". EXP L75 and L154 say "Split by Contribution".
+- **Fix:** Use "participants" and "Custom" in EXP, and pick one label for the contribution split.
 
-### L8. "Contributors" vs "participants"
-*Category: (4)*
-- PRD Glossary Event (L69), FR-6 (L125) and UJ-1 (L36), and EXP UJ-1 step 2 (L143), say "contributors". Everything else says "participants". "Contributor" also collides with "Split by Contribution".
-- **Fix:** Use "participants" throughout.
+### L8. Terminology: settle-up and lifecycle naming
+- "Final settle-up view" is the old close-only name: EXP L46 and DES L131, L241 and L245. The view is now "Settle-up view", provisional or final.
+- "Transfer pairs" or "transfer pairs": EXP L82, L83 and L190. PRD says "Transfers".
+- "Completed" appears in user-oriented text: EXP L32 ("open + completed"), the EXP state name L99, and PRD §6.1 L403.
+- "Invalid/expired" link (EXP L110) implies time expiry. FR-22 has none; links are only replaced, claimed or deleted.
+- **Fix:** Rename these in EXP and DES. Use "Closed" in user-facing text and "invalid" (not "expired") for links.
 
-### L9. The glossary's "By Contribution" shortening is unused, and "Custom Split" vs "Custom" differ
-*Category: (4)*
-- PRD Glossary (L73) says the label may shorten to "By Contribution". EXP (L73, L149) and `mockups/split-by-items.html` use "Split by Contribution" / "Split by contribution".
-- PRD UJ-1 (L36) and EXP UJ-1 (L147) say "**Custom Split**". The EXP components (L72) and the mockup say "Custom".
-- **Fix:** Glossary: the label is "Split by contribution". Journeys: "Custom".
+### L9. Terminology: action labels and guest-link naming
+- "Mark as Paid" (capital P) sits beside "Mark as received" (lower-case r) in PRD and EXP. DES L180 and L246 and PRD §6.1 (L410) say "mark as paid". The PRD also adds "Mark as paid for them" in H2's fix.
+- The guest link is called "private guest link" (PRD Glossary), "guest link" (FR-18/19), "settlement link" (EXP L176), and "Share link" / "Guest settlement page" (EXP L77 and L40).
+- **EXP** L77 shows guest actions "for members"; PRD FR-18 (L300) says "registered participant or member".
+- **Fix:** Use one casing for both labels (sentence case matches DES voice). Use "guest link" for the URL and "guest page" for the page. Say "registered participants and members" in EXP L77.
 
-### L10. Label casing, Transfer naming, and "completed" in product prose
-*Category: (4)*
-- "Mark as Paid" (PRD, EXP) vs "Mark as paid" (DES L246, L180; all mockups).
-- "Transfer" (PRD) vs "transfer pair(s)" (EXP L80–81, ARCHLOG L9–10).
-- "Completed" still appears in user-oriented PRD prose (§6.1 L284, SM-C1 L314, FR-20 L225) and in EXP L32 ("open + completed") and L79, even though user-facing copy is "Closed".
-- **Fix:** Pick one label casing (DES's sentence case matches the voice rules). Use "Transfer" in EXP and ARCHLOG. Keep "completed" for the state name only.
+### L10. EXP UJ-3 doesn't name the guest and has no claim beat
+- **PRD** UJ-3 (L49) names Karan. **EXP** UJ-3 (L176–180) says "his friend".
+- Neither journey shows the claim path the user asked for ("Let the guests claim their stub through the link they were sent").
+- **Fix:** Name Karan in EXP. Add an optional final beat to both: "Karan taps **Use the app to keep track of this yourself**…" (FR-19).
 
-### L11. One UPI ID or several
-*Category: (4)*
-- PRD Glossary User (L67, "one or more UPI IDs") and ADD User (L24, "UPI ID(s)") disagree with FR-2/FR-3, EXP Profile (L39) and EXP L89, which all describe a single UPI ID.
-- **Fix:** Use "a UPI ID" in the glossary and addendum, or define how a primary ID is chosen for pre-fill.
+### L11. Backlog gaps
+- **PMVP** doesn't list Group deletion (PRD FR-4 L144: "cannot be deleted in MVP"), a desktop layout (EXP L136), or draft recovery for expenses (EXP L159).
+- **PRD** §6.2 lists partial payments, multiple payers and two-step confirmation (L421–427) without pointing to PMVP item 11.
+- **Fix:** Add these to PMVP item 11, and add "see PMVP item 11" to the three §6.2 bullets.
 
-### L12. The addendum's `method` field cannot be populated
-*Category: (2)*
-- ADD L30 `method (UPI QR | per-app deep link)`. Mark as Paid is manual (FR-23), payment happens outside the app, and Generate QR happens in person, so the app never knows which method was used.
-- **Fix:** Drop the field, or rename it `last_opened_via` and mark it informational only.
+### L12. Stale historical lines in the UX memlog (informational)
+- **UXLOG** L24 (directory autocomplete), L28 (PRD has only UJ-1–4), and L37–38 (no marking on the creditor side) are superseded by L41–43.
+- They are history and later entries override them, so no edit is needed. Read UXLOG from the bottom.
+- **Fix:** None, or tag the superseded lines "(superseded 2026-12-20)".
 
-### L13. The Home mockup doesn't depict the Home digest
-*Category: (1) cue drift*
-- `mockups/home-and-settlement.html` shows a "Your groups" list with a global net. EXP L29 and PRD FR-27 describe a curated digest that includes Events awaiting close-out. The spine wins on conflict, but this mockup is the only visual reference for Home.
-- **Fix:** Annotate the mockup as a Groups-tab cue, or refresh it once M4 is settled.
-
-### L14. Split edge cases and a UX rule that cites itself
-*Category: (1)*
-- EXP UJ-5 Failure (L202) says the negative guard is the "same guardrail as the Split by Items remainder rule". The EXP Item split and Tax components (L72–73) don't state that guard; only PRD FR-15/16 do.
-- Neither doc covers: an item with no participants toggled; remainder absorption when the payer isn't a participant; currency precision (paise vs whole rupees, given "₹847" display and "smallest currency unit" in FR-12).
-- **Fix:** Add the no-negative clause to EXP L72–73. Add FR-15 and FR-12 consequences for the unassigned item (block save) and the absent payer (remainder goes to the first or last participant), and state the precision.
-
-### L15. Close event has no stated confirmation or reversibility
-*Category: (1)*
-- PRD FR-10 (L150–155) and EXP L79 and L96 don't say whether Close event asks for confirmation or whether an Event can be reopened. Closing triggers Transfer persistence (H1), so it matters.
-- **Fix:** Add an FR-10 consequence ("Closing is irreversible in MVP; a confirmation states this") and the matching EXP copy.
+### L13. PRD housekeeping
+- §8 (L451) says "The medium and low findings are still to be worked through". Commit 0619c3d and PRDLOG L60–65 resolved them.
+- FR-27 has two "Consequences (testable):" headings (L122 and L125).
+- The Glossary entry for Event (L74) and §6.1 (L403) describe open → completed with no reopen (D2).
+- **Fix:** Update the §8 status line, merge the duplicate heading, and add "and can be reopened by its creator" to the Glossary and §6.1.
 
 ---
 
-## Informational: UX-only rules correctly kept out of the PRD (no action)
-
-These behaviours appear only in EXP, which is appropriate at UX altitude:
-
-- switching split method discards partial entry (L68)
-- no draft recovery (L154)
-- OTP resend cooldown (L88)
-- deep-link return via the back gesture (L112)
-- no swipe gestures (L114)
-- modal stacks limited to one level (L42)
-- empty-state copy for Groups and Events (L91–92)
-- sign out (L39)
-- Group detail lists its Events (L31)
-- the QR is display-only (L113)
-- the voice and tone vocabulary (L46–59)
-
-None contradicts the PRD.
-
 ## Checked and consistent
 
-These items now match across documents:
-
-- UJ-1 to UJ-5 narrative beats, apart from M1 and M2
-- FR-1 to FR-27 numbering
-- every FR citation in EXP, apart from L1 and M2
-- FR-24/FR-25 role-based rows (EXP L80–81)
-- FR-26 creditor QR with no icons and no Mark as Paid
-- FR-27's empty-state rule (EXP L93)
-- FR-9 directory search with no contacts access (EXP L74)
-- FR-12/15/16 auto-fill, payer-absorbs and no-negative rules (PRD; EXP L69, L72–73)
-- FR-11 edits while open with no gate (EXP L97)
-- FR-19 decline path (EXP L99)
-- FR-20 no silent deletion (EXP L100)
-- FR-7 Profile entry point (EXP L82)
-- §6.2 creditor acknowledgement and device contacts (UXLOG L24, L38)
-- the closed/completed convention (EXP L79)
-- the ARCHLOG "persist Transfers" decision, reflected in the FR-25 note and ADD L30
-- PMVP item 1 → FR-11
-- PRD FR-11 note → PMVP item 1
-- ADD → PMVP item 8
+- The ledger model: Payment, Balance calculated as defined, live Transfers with a deterministic tie-break, and Settled computed automatically (PRD Glossary and FR-23–25; ADD L47–49; ARCHLOG override; EXP L82–83, L101, L108).
+- Group Events settle only through the Group, with "Settled through {Group}" shown (FR-24 L383; EXP L33).
+- Either-side marking, undo and payment history (FR-23; EXP L37, L79, L108). No "debtor-only" or "no undo" text remains in EXP.
+- Close only locks expenses, paying works before or after close, and reopen comes with status history and the close confirmation copy (FR-10; EXP L81, L98–99).
+- Permissions: logging, edit or delete by logger, payer or creator, the "Edited by" label, and any registered participant adding people (FR-28; EXP L36, L102).
+- The non-member choice on a Group Event (FR-9 L185; EXP L36). Only the journeys miss it (M2).
+- The no-UPI payee screen, the phone opt-in on the authenticated settlement screen, the creditor nudge on Home, and the one-UPI-ID hint in Profile (FR-3, FR-21, FR-27; EXP L41, L91–92).
+- Settlement module fallbacks: Copy UPI ID, Copy amount, Save QR image, no icons on desktop, and failing apps hidden (FR-21; EXP L78).
+- Guest link security and the invalid-link copy (FR-22 L343, L346; EXP L110). There are no SMS invites and no phone fields for Stubs anywhere except EXP UJ-1 (H1).
+- The claim flow by link or code, the "Is this you?" prompt, the visible claim notice, and undo by the creator (FR-19; EXP L42, L103).
+- The former member shown as "{first name} (left)", the delete-account copy, and the open-balances warning (FR-7; EXP L84, L106; ADD L40).
+- Discount, Bill total and the Unaccounted line (FR-16; EXP L75).
+- UJ-2, UJ-4 and UJ-5 beats match across docs, apart from M1.
+- FR references: every citation in PRD, ADD, EXP, DES, PMVP and ARCHLOG is in the range FR-1 to FR-29. PRD → PMVP items 1, 9 and 10, and ADD → PMVP item 8, all resolve.
