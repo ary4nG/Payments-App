@@ -2,20 +2,18 @@
 title: Post-MVP Feature Backlog
 source: Consolidated from PRD (prd-paymentCl-2026-07-05), original brainstorm-output.md, and addendum.md
 created: 2026-07-05
-updated: 2026-07-05
+updated: 2026-12-20
 ---
 
 # Post-MVP Feature Backlog
 
 Features and fixes deliberately deferred past the MVP, kept here so they aren't lost. Not prioritized/ordered beyond the top item, which was raised as an immediate known gap during PRD discovery.
 
-## 1. Expense-edit reconciliation after settlement
+## 1. Edit warning and history after settlement
 
-**Gap:** MVP's FR-8 allows editing a logged Expense at any time before its Event is closed, with no restriction. Since settlement is manual (no payment verification — see PRD §4.7 Notes), there's a real inconsistency risk: a participant marks their share paid, then the payer edits the expense and changes that participant's amount. The paid amount and the new "owed" amount silently diverge with no record of what happened.
+**Mostly resolved in MVP (PRD ledger revision, 2026-12-20).** Payments are now fixed-amount records, so editing an Expense after someone has paid no longer corrupts anything. The difference shows up automatically in Balances (e.g. "Priya paid ₹500; the bill was corrected to ₹600, so she owes ₹100 more").
 
-**Proposed direction (discussed, not built into MVP):** Don't silently overwrite an amount once someone has marked it paid. Instead, edits to an already-settled participant's share should surface as a visible delta/adjustment (e.g. "Priya paid ₹500 for her original share; the bill was corrected to ₹600, so ₹100 more is now owed") rather than mutating the number underneath a completed payment. Pair with a warning at edit time when the participant being edited has already marked paid.
-
-**Why deferred:** Requires an adjustment/delta data model rather than a simple mutable amount field — meaningfully more complex than the rest of MVP's editing behavior. MVP ships with the simpler (riskier) always-editable behavior and this gap accepted as a known limitation for v1.
+**What's still deferred:** a warning at edit time when an affected participant has already paid, and a visible edit history showing who changed what and when. Without these, a participant may not notice why their Balance changed.
 
 ## 2. OCR itemized bill scanning
 
@@ -49,3 +47,9 @@ Present in the original brainstorm, cut from this PRD's scope entirely (not just
 ## 8. Webhook-based auto-confirm settlement via banking partnership
 
 From the original brainstorm: would auto-mark a debt settled the moment payment is detected, via a formal UPI API / banking partnership. Distinct from item 5's aggregator-webhook path in that it implies a direct regulated integration rather than a third-party payment aggregator — still requires becoming party to a licensed payment relationship, so carries the same tension with the "never a processor" stance and needs deliberate reconsideration, not a default roadmap item.
+
+## 9. Netting across standalone Events with the same person
+
+**Gap:** In MVP, balances cancel out only inside a Group. If A owes B ₹300 from one standalone Event and B owes A ₹300 from another, the app asks each to pay the other. The workaround is to put repeat splits in a Group, even a two-person one.
+
+**Proposed direction:** A per-person view that combines balances from every shared standalone Event and Group and suggests one net payment, similar to Splitwise's per-friend balance. It needs a rule for which scopes a cross-scope Payment counts against.

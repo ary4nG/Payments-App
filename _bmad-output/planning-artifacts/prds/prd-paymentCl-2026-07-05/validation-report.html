@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRD Validation: Social Finance / UPI Settlement App PRD</title>
+<style>
+  :root {
+    --bg: #fafaf9;
+    --surface: #ffffff;
+    --border: #e7e5e4;
+    --text: #1c1917;
+    --muted: #78716c;
+
+    --verdict-strong: #16a34a;
+    --verdict-adequate: #65a30d;
+    --verdict-thin: #d97706;
+    --verdict-broken: #dc2626;
+
+    --sev-low: #64748b;
+    --sev-medium: #ca8a04;
+    --sev-high: #ea580c;
+    --sev-critical: #dc2626;
+
+    --grade-exc: #16a34a;
+    --grade-good: #65a30d;
+    --grade-fair: #d97706;
+    --grade-poor: #dc2626;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    font-size: 15px;
+  }
+  .container { max-width: 960px; margin: 0 auto; padding: 32px 24px 64px; }
+
+  header.report-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 24px;
+  }
+  .title h1 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+  .title .subtitle { color: var(--muted); font-size: 13px; margin-top: 4px; font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+  .grade {
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-weight: 600;
+    color: white;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+  .grade-excellent { background: var(--grade-exc); }
+  .grade-good { background: var(--grade-good); }
+  .grade-fair { background: var(--grade-fair); }
+  .grade-poor { background: var(--grade-poor); }
+
+  .synthesis {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--muted);
+    border-radius: 8px;
+    padding: 18px 22px;
+    margin-bottom: 24px;
+    font-size: 15.5px;
+  }
+  .synthesis p { margin: 0 0 10px; }
+  .synthesis p:last-child { margin-bottom: 0; }
+
+  .dimension-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .dim-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .dim-card .dim-name { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  .dim-card .dim-verdict { font-size: 14px; font-weight: 600; }
+
+  section.dimension, section.reviewer-section { margin-bottom: 14px; }
+  section.dimension details, section.reviewer-section details {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  section summary {
+    padding: 14px 20px;
+    cursor: pointer;
+    user-select: none;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  section summary::-webkit-details-marker { display: none; }
+  section summary::before {
+    content: "▸";
+    display: inline-block;
+    color: var(--muted);
+    transition: transform 0.15s ease;
+  }
+  section details[open] summary::before { transform: rotate(90deg); }
+  section summary h2 {
+    display: inline;
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    flex: 1;
+  }
+  .verdict-pill {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: white;
+  }
+  .verdict-strong { background: var(--verdict-strong); }
+  .verdict-adequate { background: var(--verdict-adequate); }
+  .verdict-thin { background: var(--verdict-thin); }
+  .verdict-broken { background: var(--verdict-broken); }
+
+  .dim-body { padding: 4px 20px 18px; }
+  .dim-judgment { color: var(--text); font-size: 14.5px; }
+  .dim-judgment p { margin: 0 0 10px; }
+
+  .findings-list { padding: 0 20px 4px; }
+  article.finding {
+    padding: 14px 0;
+    border-top: 1px solid var(--border);
+  }
+  article.finding:first-child { border-top: none; }
+  article.finding header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .badge {
+    font-size: 10.5px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    line-height: 1.4;
+  }
+  .badge-sev-low { background: rgba(100, 116, 139, 0.12); color: var(--sev-low); }
+  .badge-sev-medium { background: rgba(202, 138, 4, 0.14); color: var(--sev-medium); }
+  .badge-sev-high { background: rgba(234, 88, 12, 0.14); color: var(--sev-high); }
+  .badge-sev-critical { background: rgba(220, 38, 38, 0.14); color: var(--sev-critical); }
+  .finding-title { margin: 0; font-size: 15px; font-weight: 500; flex: 1; min-width: 200px; }
+  .finding-location { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12.5px; color: var(--muted); }
+  .finding-note, .finding-fix { margin-top: 6px; font-size: 14px; }
+  .finding-fix strong { color: var(--muted); font-weight: 500; }
+
+  .reviewer-source {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+
+  .mechanical {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-top: 24px;
+    font-size: 14px;
+  }
+  .mechanical h3 { margin: 0 0 10px; font-size: 14px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .mechanical ul { margin: 0; padding-left: 20px; }
+  .mechanical li { margin-bottom: 4px; color: var(--text); }
+
+  footer.report-footer {
+    margin-top: 40px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  footer .meta { display: flex; gap: 24px; flex-wrap: wrap; }
+</style>
+</head>
+<body><div class="container">
+<header class="report-header"><div class="title">
+<h1>Social Finance / UPI Settlement App PRD — Validation Report</h1><div class="subtitle">_bmad-output/planning-artifacts/prds/prd-paymentCl-2026-07-05/prd.md</div></div>
+<div class="grade grade-poor">Poor</div></header>
+<div class="synthesis"><p>The thesis is sharp, scope honesty is very good, and the 2026-12-13 revision closed the earlier arithmetic gaps (auto-filled remainder, payer absorbs leftover paise, negative-remainder block). The settlement ledger is now the weak point. The core journey (UJ-2) has a debtor Mark as Paid on an open Event, but a Settlement is defined only as paying a Transfer, and Transfers exist only after close or Group Settle up. Event-level and Group-level Transfers also cover the same debts with no reconciliation rule. Those two gaps decide whether balances are ever correct. On top of that, the public guest link and phone-number autocomplete need privacy and security limits written in.</p><p>All three reviewers independently found the same main problem: the PRD has no single payment record. The adversarial review goes further: as written, the app will tell friends to pay each other twice. It also flags a missing permission model (who can log, edit or delete expenses), Transfers routed to payees with no UPI ID, guest-stub merge hijacking, the creator as a single point of failure, and the cost of SMS OTP and invites for a solo builder (DLT registration). The cross-document check confirms that the 2026-12-13 revision synced UJ-5, FR-26, FR-27 and the settle-up rows correctly. Its remaining mismatches are mostly rules the UX already implies (link expiry, no undo) but the PRD doesn&#x27;t state. One fix resolves most findings: record payments as their own rows (from, to, amount), compute every balance as shares minus payments, and treat Transfers as disposable suggestions.</p></div>
+<div class="dimension-summary">
+<div class="dim-card"><div class="dim-name">Decision-readiness</div><div class="dim-verdict" style="color: var(--verdict-adequate)">adequate</div></div>
+<div class="dim-card"><div class="dim-name">Substance over theater</div><div class="dim-verdict" style="color: var(--verdict-strong)">strong</div></div>
+<div class="dim-card"><div class="dim-name">Strategic coherence</div><div class="dim-verdict" style="color: var(--verdict-strong)">strong</div></div>
+<div class="dim-card"><div class="dim-name">Done-ness clarity</div><div class="dim-verdict" style="color: var(--verdict-thin)">thin</div></div>
+<div class="dim-card"><div class="dim-name">Scope honesty</div><div class="dim-verdict" style="color: var(--verdict-strong)">strong</div></div>
+<div class="dim-card"><div class="dim-name">Downstream usability</div><div class="dim-verdict" style="color: var(--verdict-adequate)">adequate</div></div>
+<div class="dim-card"><div class="dim-name">Shape fit</div><div class="dim-verdict" style="color: var(--verdict-adequate)">adequate</div></div>
+</div>
+<section class="dimension"><details><summary><h2>Decision-readiness</h2><span class="verdict-pill verdict-adequate">adequate</span></summary>
+<div class="dim-body"><div class="dim-judgment"><p>Most decisions are stated with what was given up: manual confirmation (with the rejected alternatives in the addendum), no Splitwise parity, and the FR-25 tie-break note. Two things keep it short of strong. §8 says no questions remain while the ledger question is open. And the whole bet rests on per-app deep links working from a mobile browser, which is never treated as a risk.</p></div></div>
+<div class="findings-list"><article class="finding"><header>
+<span class="badge badge-sev-high">high</span>
+<h3 class="finding-title">Core thesis rests on an untagged platform assumption</h3>
+<span class="finding-location">§1, FR-21, addendum UPI mechanics</span></header>
+<div class="finding-note">&#x27;One-tap path into their own UPI app&#x27; assumes per-app P2P links with a pre-filled amount open and complete from mobile Chrome and Safari. It is not tagged or spiked, and no fallback is given for a debtor whose QR is on the same phone.</div>
+<div class="finding-fix"><strong>Fix:</strong> Tag it as an [ASSUMPTION] on FR-21, add a fallback (copy UPI ID + amount, save QR), and run a 1-day spike before building the settlement screen.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-medium">medium</span>
+<h3 class="finding-title">§8 claims nothing is open while load-bearing questions remain</h3>
+<span class="finding-location">§8</span></header>
+<div class="finding-note">Saying zero open items tells downstream readers not to look.</div>
+<div class="finding-fix"><strong>Fix:</strong> Re-open §8 with the ledger, Event-vs-Group reconciliation and guest-link lifetime questions.</div></article></div></details></section>
+<section class="dimension"><details><summary><h2>Substance over theater</h2><span class="verdict-pill verdict-strong">strong</span></summary>
+<div class="dim-body"><div class="dim-judgment"><p>There is no theater to cut. Every journey protagonist drives FRs, the JTBDs map onto distinct roles, there is no NFR boilerplate, and the Vision is specific to this product&#x27;s failure mode.</p></div></div>
+<div class="findings-list"></div></details></section>
+<section class="dimension"><details><summary><h2>Strategic coherence</h2><span class="verdict-pill verdict-strong">strong</span></summary>
+<div class="dim-body"><div class="dim-judgment"><p>The thesis drives prioritization. Engine, deep links, guest links and Creditor QR all serve &#x27;close the handoff&#x27;, and what doesn&#x27;t serve it is cut. SM-1 measures the thesis, and SM-C1 is a real counter-metric.</p></div></div>
+<div class="findings-list"><article class="finding"><header>
+<span class="badge badge-sev-low">low</span>
+<h3 class="finding-title">SM-1 has no time window or revert definition</h3>
+<span class="finding-location">§7 SM-1</span></header>
+<div class="finding-note">&#x27;4 consecutive real shared expenses&#x27; has no window, and &#x27;reverting&#x27; is undefined.</div>
+<div class="finding-fix"><strong>Fix:</strong> Add &#x27;within 8 weeks of first use&#x27; and define a revert as any expense split or settled outside the app.</div></article></div></details></section>
+<section class="dimension"><details open><summary><h2>Done-ness clarity</h2><span class="verdict-pill verdict-thin">thin</span></summary>
+<div class="dim-body"><div class="dim-judgment"><p>Single-Expense arithmetic is now precise (FR-12/15/16), and FR-24&#x27;s role-based actions are testable. The ledger is what&#x27;s thin: what a debt is at each point in its life, and what Mark as Paid acts on. Story creation will lean on exactly this, and SM-1 validates these FRs. A secondary layer of FRs has no consequences: FR-4 &#x27;manage&#x27;, FR-6 membership drift, FR-22 link lifetime, FR-9 search exposure, and FR-27 &#x27;awaiting close-out&#x27;.</p></div></div>
+<div class="findings-list"><article class="finding"><header>
+<span class="badge badge-sev-critical">critical</span>
+<h3 class="finding-title">Settlement on an open Event has no defined object or ledger effect</h3>
+<span class="finding-location">UJ-1, UJ-2, Glossary, FR-21/23/24, addendum</span></header>
+<div class="finding-note">UJ-2 settles before any Transfer exists, yet Settlement is defined only against Transfers. UJ-1 has Ary close once everyone has paid, while FR-24 has people pay from the view that closing produces: opposite orderings. A wrong guess means double-collected or vanished debts.</div>
+<div class="finding-fix"><strong>Fix:</strong> Define one model: Mark as Paid records a payment (from, to, amount); balances are always shares minus payments; Transfers are computed from net balances. Fix UJ-1 to match, and add the consequence that a debt paid before close does not reappear at close.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-high">high</span>
+<h3 class="finding-title">Event and Group Transfers cover the same debts with no reconciliation rule</h3>
+<span class="finding-location">FR-24, FR-25 + note</span></header>
+<div class="finding-note">The PRD doesn&#x27;t say whether paying one reduces the other, whether a later Settle up tap replaces earlier unpaid Group Transfers, or what happens to saved Transfers when a new Expense is logged. Users could pay the same amount twice.</div>
+<div class="finding-fix"><strong>Fix:</strong> Use one shared payment record for both views. A recompute replaces unpaid Transfers and keeps paid ones as payments.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-high">high</span>
+<h3 class="finding-title">Public guest link has no security or lifetime limits</h3>
+<span class="finding-location">FR-22, UJ-3</span></header>
+<div class="finding-note">It exposes the creditor&#x27;s UPI ID (often their phone number), names and amounts. The PRD doesn&#x27;t require an unguessable token, expiry or revocation. EXPERIENCE.md already designs an &#x27;expired link&#x27; state that no PRD rule triggers.</div>
+<div class="finding-fix"><strong>Fix:</strong> Require an unguessable token and minimal data on the page. The link stops working once paid, merged or deleted, and the creator can regenerate it.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-high">high</span>
+<h3 class="finding-title">Phone-number autocomplete enables user enumeration</h3>
+<span class="finding-location">FR-9</span></header>
+<div class="finding-note">Prefix autocomplete over the registered-user directory lets any User learn who is registered.</div>
+<div class="finding-fix"><strong>Fix:</strong> Match only a complete 10-digit number, show the name with a masked number, and never show members&#x27; numbers to others.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-medium">medium</span>
+<h3 class="finding-title">A payee with no UPI ID is unhandled on the debtor side</h3>
+<span class="finding-location">FR-3, FR-21, FR-24, FR-26</span></header>
+<div class="finding-note">Guest Stubs, and Users who haven&#x27;t set a UPI ID, can end up as creditors, which leaves a QR with no payee.</div>
+<div class="finding-fix"><strong>Fix:</strong> Settlement screen: show &#x27;Ask {name} to add a UPI ID&#x27; and keep Mark as Paid available. Decide whether a Stub can be a payer.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-medium">medium</span>
+<h3 class="finding-title">Who may log, edit and mark paid is unstated</h3>
+<span class="finding-location">FR-10/11/12/23</span></header>
+<div class="finding-note">FR-11 is passive (&#x27;can be edited&#x27;), so any participant could quietly reduce their own share.</div>
+<div class="finding-fix"><strong>Fix:</strong> Add one permission line per FR.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-medium">medium</span>
+<h3 class="finding-title">The remainder rule breaks when the payer isn&#x27;t a participant</h3>
+<span class="finding-location">FR-12/15/16</span></header>
+<div class="finding-note">There is no payer share to absorb the remainder into.</div>
+<div class="finding-fix"><strong>Fix:</strong> Send the remainder to the first participant instead, and state that amounts are stored in integer paise.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-medium">medium</span>
+<h3 class="finding-title">Group membership changes are undefined</h3>
+<span class="finding-location">FR-4/5/6/20</span></header>
+<div class="finding-note">Removing members, leaving, joining open Events, and deleting a Group are all unspecified.</div>
+<div class="finding-fix"><strong>Fix:</strong> Add consequences to FR-4.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-medium">medium</span>
+<h3 class="finding-title">Mark as Paid is irreversible without the PRD saying so</h3>
+<span class="finding-location">FR-23</span></header>
+<div class="finding-note">The UX says &#x27;no undo&#x27;. The PRD is silent.</div>
+<div class="finding-fix"><strong>Fix:</strong> Either state it as a deliberate limitation, or allow undo while the Event is open.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-low">low</span>
+<h3 class="finding-title">&#x27;Events awaiting close-out&#x27; is undefined</h3>
+<span class="finding-location">FR-27</span></header>
+<div class="finding-fix"><strong>Fix:</strong> Define it in FR-27.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-low">low</span>
+<h3 class="finding-title">FR-2 &#x27;personal info&#x27; is unbounded</h3>
+<span class="finding-location">FR-2</span></header>
+<div class="finding-fix"><strong>Fix:</strong> Display name required; UPI ID optional; nothing else collected.</div></article></div></details></section>
+<section class="dimension"><details><summary><h2>Scope honesty</h2><span class="verdict-pill verdict-strong">strong</span></summary>
+<div class="dim-body"><div class="dim-judgment"><p>§5 and §6.2 separate never, rejected, cut and deferred, each with a reason. The [NOTE FOR PM] callouts mark real tensions. The one weakness: §0 promises [ASSUMPTION] tags, and there are none.</p></div></div>
+<div class="findings-list"><article class="finding"><header>
+<span class="badge badge-sev-low">low</span>
+<h3 class="finding-title">No [ASSUMPTION] tags despite the §0 convention</h3>
+<span class="finding-location">§0, §8</span></header>
+<div class="finding-note">Untagged premises: deep-link reliability, friends settling honestly, and SMS cost.</div>
+<div class="finding-fix"><strong>Fix:</strong> Tag 2–3 premises inline and list them in §8.</div></article></div></details></section>
+<section class="dimension"><details><summary><h2>Downstream usability</h2><span class="verdict-pill verdict-adequate">adequate</span></summary>
+<div class="dim-body"><div class="dim-judgment"><p>The Glossary is good and was extended correctly, FR IDs are unique, and the out-of-order FR-26/27 are explained. Some journey traces are wrong, and &#x27;Settlement&#x27; means two different things in the PRD and the addendum.</p></div></div>
+<div class="findings-list"><article class="finding"><header>
+<span class="badge badge-sev-medium">medium</span>
+<h3 class="finding-title">&#x27;Settlement&#x27; means the act in the Glossary but the record in the addendum</h3>
+<span class="finding-location">Glossary vs addendum</span></header>
+<div class="finding-note">Architecture will name tables and APIs from one or the other.</div>
+<div class="finding-fix"><strong>Fix:</strong> Rename the addendum entity Transfer, add a Payment entity, and keep Settlement as the user-facing act only.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-low">low</span>
+<h3 class="finding-title">§4.4 realizes the wrong journey</h3>
+<span class="finding-location">§4.4, FR-12</span></header>
+<div class="finding-note">UJ-1 is Split by Items, and nothing traces to UJ-5.</div>
+<div class="finding-fix"><strong>Fix:</strong> Change §4.4 to &#x27;Realizes UJ-5&#x27;.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-low">low</span>
+<h3 class="finding-title">FR-26 claims UJ-1, which never shows Generate QR</h3>
+<span class="finding-location">FR-26</span></header>
+<div class="finding-fix"><strong>Fix:</strong> Add a Generate QR beat to UJ-1, or drop the trace.</div></article></div></details></section>
+<section class="dimension"><details><summary><h2>Shape fit</h2><span class="verdict-pill verdict-adequate">adequate</span></summary>
+<div class="dim-body"><div class="dim-judgment"><p>The shape is right for a consumer hobby product. The miss is length: about 4,200 words against a ~2-page target. Much of it is the §8 changelog and UI-level journey steps that EXPERIENCE.md already owns. Meanwhile privacy, the one non-functional concern this product carries, has no home.</p></div></div>
+<div class="findings-list"><article class="finding"><header>
+<span class="badge badge-sev-medium">medium</span>
+<h3 class="finding-title">Over length for the stakes, with the wrong things taking the space</h3>
+<span class="finding-location">§0, §2.2, §8</span></header>
+<div class="finding-note">The revision log and UI-level steps duplicate the memlog and EXPERIENCE.md.</div>
+<div class="finding-fix"><strong>Fix:</strong> Move the §8 changelog to .memlog.md, trim journeys to product-level beats, and add a short §6.3 &#x27;Privacy &amp; trust&#x27;.</div></article></div></details></section>
+<section class="reviewer-section"><details><summary><h2>Adversarial review</h2><span class="reviewer-source">review-adversarial-general.md</span></summary>
+<div class="dim-body"><div class="dim-judgment"><p>Verdict: the PRD is marked final but isn&#x27;t safe to build on yet. The splitting UI is specified carefully. The ledger underneath it is not. Three separate mechanisms can each record that the same rupee was paid, and none of them knows about the others. 27 findings: 3 critical, 9 high, 12 medium, 3 low.</p></div></div>
+<div class="findings-list"><article class="finding"><header>
+<span class="badge badge-sev-critical">critical</span>
+<h3 class="finding-title">C1. Event Transfers and Group Transfers double-count the same debt</h3>
+<span class="finding-location">FR-5, FR-24, FR-25</span></header>
+<div class="finding-note">Priya pays Ary ₹847 through Goa Dinner&#x27;s close-out. A week later the Group Settle up counts Goa Dinner in full and asks her for ₹847 again.</div>
+<div class="finding-fix"><strong>Fix:</strong> One ledger: balance = shares − confirmed payments. Event and Group views are both filtered projections of it.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-critical">critical</span>
+<h3 class="finding-title">C2. Group Settle up saves a new, possibly conflicting set on every tap</h3>
+<span class="finding-location">FR-25 note, addendum</span></header>
+<div class="finding-note">Run 2 can pair people differently from run 1, and both sets persist. New expenses make saved Transfers stale with no signal.</div>
+<div class="finding-fix"><strong>Fix:</strong> Recompute from net-of-payments balances, atomically replace unpaid Transfers, mark stale sets as out of date, and use a deterministic tie-break.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-critical">critical</span>
+<h3 class="finding-title">C3. Settlement before close has nothing to attach to</h3>
+<span class="finding-location">FR-21, FR-23, FR-24, UJ-1</span></header>
+<div class="finding-note">Priya marks paid on the open Event, and close-time computation then shows &#x27;Priya pays Ary ₹847&#x27; as unpaid. UJ-1&#x27;s &#x27;close once settled&#x27; is circular.</div>
+<div class="finding-fix"><strong>Fix:</strong> Mark as Paid records a payment whether or not a Transfer exists. Rewrite UJ-1 to match.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-high">high</span>
+<h3 class="finding-title">H1. Multi-payer Events are implied but never specified</h3>
+<span class="finding-location">Glossary Expense, FR-12, FR-21/22</span></header>
+<div class="finding-note">Ary pays dinner and Rahul pays the cab. Priya owes two people with two UPI IDs, so one QR can&#x27;t pay both.</div>
+<div class="finding-fix"><strong>Fix:</strong> Add a &#x27;Paid by&#x27; field and per-payee balance rows, so the settlement screen is always one debtor to one creditor.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-high">high</span>
+<h3 class="finding-title">H2. No permission model</h3>
+<span class="finding-location">FR-4, FR-9, FR-11, FR-12, FR-17</span></header>
+<div class="finding-note">Any participant edits the dinner Expense to move their share onto someone else, and nobody notices.</div>
+<div class="finding-fix"><strong>Fix:</strong> Add a permission matrix as one FR, plus a cheap edit log.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-high">high</span>
+<h3 class="finding-title">H3. Mark as Paid is debtor-only, with no undo and no creditor override</h3>
+<span class="finding-location">FR-23, §6.2</span></header>
+<div class="finding-note">Priya pays cash and never opens the app again, so the debt stays unpaid forever.</div>
+<div class="finding-fix"><strong>Fix:</strong> Let either party mark paid, store who marked it, and allow undo with an audit line.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-high">high</span>
+<h3 class="finding-title">H4. Transfers can be routed to payees who can&#x27;t be paid</h3>
+<span class="finding-location">FR-3, FR-24/25</span></header>
+<div class="finding-note">The engine routes Priya to pay Guest Sana, who has no UPI ID, and the settlement screen breaks.</div>
+<div class="finding-fix"><strong>Fix:</strong> Stubs can&#x27;t be payers in MVP, prefer payees with a UPI ID, and define a no-UPI state.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-high">high</span>
+<h3 class="finding-title">H5. Guest link has no security or privacy requirements</h3>
+<span class="finding-location">FR-22</span></header>
+<div class="finding-note">Sequential URLs can be enumerated, a forwarded link can&#x27;t be revoked, and the amount changes silently after edits.</div>
+<div class="finding-fix"><strong>Fix:</strong> Use a token with at least 128 bits of randomness, scoped to one (Stub, Event), revocable and expiring. Show when the amount was last updated.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-high">high</span>
+<h3 class="finding-title">H6. Guest-Stub merge can be hijacked and can duplicate participants</h3>
+<span class="finding-location">FR-18, FR-19</span></header>
+<div class="finding-note">A typo&#x27;d phone number lets a stranger be offered ₹1,200 of someone else&#x27;s debt. An existing User can&#x27;t claim a Stub of themselves.</div>
+<div class="finding-fix"><strong>Fix:</strong> Require OTP-verified ownership, merge all Stubs on that number, add &#x27;claim this Stub&#x27;, and keep the offer in Profile.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-high">high</span>
+<h3 class="finding-title">H7. The creator is a single point of failure</h3>
+<span class="finding-location">FR-10, FR-20, FR-23, UJ-3, FR-7</span></header>
+<div class="finding-note">FR-23 and UJ-3 disagree on which creator. If a creator deletes their account, their open Events can never close.</div>
+<div class="finding-fix"><strong>Fix:</strong> The creditor marks a Stub&#x27;s debt paid, and ownership transfers when the creator deletes their account.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-high">high</span>
+<h3 class="finding-title">H8. Edit-after-paid is silent data corruption, and cheap fixes exist</h3>
+<span class="finding-location">FR-11, PostMvp 1</span></header>
+<div class="finding-note">Priya paid ₹500, the bill is corrected to ₹600, and she shows either &#x27;settled&#x27; or &#x27;owes ₹600&#x27;.</div>
+<div class="finding-fix"><strong>Fix:</strong> Store payments as amounts, so the residue appears automatically. Warn at edit time.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-high">high</span>
+<h3 class="finding-title">H9. Phone OTP and SMS invites are bigger for a solo builder than they look</h3>
+<span class="finding-location">FR-1, FR-18</span></header>
+<div class="finding-note">Invite SMS need TRAI DLT registration, and bots can drain the SMS budget.</div>
+<div class="finding-fix"><strong>Fix:</strong> Use a managed phone-auth provider with rate limits, and replace SMS invites with a share-sheet or WhatsApp link.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-medium">medium</span>
+<h3 class="finding-title">M1. The money unit and rounding are unspecified</h3>
+<span class="finding-location">FR-12/15/16/24</span></header>
+<div class="finding-fix"><strong>Fix:</strong> Use integer paise everywhere, and make split functions sum exactly to the input.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-medium">medium</span>
+<h3 class="finding-title">M2. Payer-absorbs-remainder breaks when the payer isn&#x27;t in the split</h3>
+<span class="finding-location">FR-12/15/16</span></header>
+<div class="finding-fix"><strong>Fix:</strong> Send the remainder to the first participant, and drop the absorb rule from custom mode.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-medium">medium</span>
+<h3 class="finding-title">M3. By Contribution with zero subtotals is undefined</h3>
+<span class="finding-location">FR-16</span></header>
+<div class="finding-note">Can divide by zero.</div>
+<div class="finding-fix"><strong>Fix:</strong> Participants with no items pay ₹0. Disable the option when the subtotal sum is 0.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-medium">medium</span>
+<h3 class="finding-title">M4. Itemized Expenses never reconcile to the bill</h3>
+<span class="finding-location">FR-14/15/16</span></header>
+<div class="finding-fix"><strong>Fix:</strong> Optionally capture the printed total, require every item to be assigned, and decide on discounts.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-medium">medium</span>
+<h3 class="finding-title">M5. &#x27;Minimum number of Transfers&#x27; is NP-hard as written</h3>
+<span class="finding-location">FR-24/25</span></header>
+<div class="finding-fix"><strong>Fix:</strong> At most n−1 Transfers: exact for n ≤ 10, greedy otherwise.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-medium">medium</span>
+<h3 class="finding-title">M6. Group membership changes and non-members in Group Events are undefined</h3>
+<span class="finding-location">FR-4/5/6/9</span></header>
+<div class="finding-fix"><strong>Fix:</strong> List non-members under &#x27;Others&#x27;, and block removal of a member with a balance.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-medium">medium</span>
+<h3 class="finding-title">M7. Expense deletion and participant removal are missing</h3>
+<span class="finding-location">§4.3</span></header>
+<div class="finding-fix"><strong>Fix:</strong> Add FRs for both.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-medium">medium</span>
+<h3 class="finding-title">M8. Close is irreversible and races with edits</h3>
+<span class="finding-location">FR-10/11/24</span></header>
+<div class="finding-fix"><strong>Fix:</strong> Allow reopening, and make close atomic against writes.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-medium">medium</span>
+<h3 class="finding-title">M9. Real-time vs refresh is contradictory</h3>
+<span class="finding-location">UJ-1 vs UJ-5</span></header>
+<div class="finding-fix"><strong>Fix:</strong> Say &#x27;visible on next load&#x27;, and fix UJ-1.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-medium">medium</span>
+<h3 class="finding-title">M10. Account deletion with open balances is undefined</h3>
+<span class="finding-location">FR-7</span></header>
+<div class="finding-fix"><strong>Fix:</strong> Block or warn while the balance is non-zero, and transfer ownership.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-medium">medium</span>
+<h3 class="finding-title">M11. &#x27;Settled&#x27;, &#x27;fully settled&#x27; and &#x27;awaiting close-out&#x27; are undefined</h3>
+<span class="finding-location">FR-20, FR-27, SM-C1</span></header>
+<div class="finding-fix"><strong>Fix:</strong> Define them in the Glossary.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-medium">medium</span>
+<h3 class="finding-title">M12. Deep-link viability is assumed, not verified</h3>
+<span class="finding-location">FR-21</span></header>
+<div class="finding-fix"><strong>Fix:</strong> Add a spike and fallbacks, and hide app icons on desktop.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-low">low</span>
+<h3 class="finding-title">L1. The Settlement model has fields the app can&#x27;t know</h3>
+<span class="finding-location">addendum</span></header>
+<div class="finding-fix"><strong>Fix:</strong> Drop method, and make confirmed_by a participant reference with confirmed_at.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-low">low</span>
+<h3 class="finding-title">L2. Partial payments aren&#x27;t supported</h3>
+<span class="finding-location">FR-21/23</span></header>
+<div class="finding-fix"><strong>Fix:</strong> Defer explicitly in §6.2.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-low">low</span>
+<h3 class="finding-title">L3. The document claims completeness it doesn&#x27;t have</h3>
+<span class="finding-location">frontmatter, §8, SM-1</span></header>
+<div class="finding-fix"><strong>Fix:</strong> Reopen §8.</div></article></div></details></section>
+<section class="reviewer-section"><details><summary><h2>Cross-document consistency</h2><span class="reviewer-source">review-cross-doc-consistency.md</span></summary>
+<div class="dim-body"><div class="dim-judgment"><p>The revised PRD mostly agrees with EXPERIENCE.md and the architecture memlog. UJ-5, FR-26, FR-27, the role-based Transfer rows, on-demand Settle up and account deletion all match. Every FR number cited in EXPERIENCE.md points at the right requirement, and post-MVP item 1 now correctly points at FR-11. 30 findings: 2 high, 13 medium, 15 low.</p></div></div>
+<div class="findings-list"><article class="finding"><header>
+<span class="badge badge-sev-high">high</span>
+<h3 class="finding-title">H1. Payments while an Event is open have no Transfer to attach to</h3>
+<span class="finding-location">PRD FR-21/23/25 note, UJ-1 · EXP UJ-2</span></header>
+<div class="finding-note">The same ledger gap seen from both docs.</div>
+<div class="finding-fix"><strong>Fix:</strong> Keep a separate Payment record, and compute balances net of confirmed payments.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-high">high</span>
+<h3 class="finding-title">H2. Event and Group settle-up can double-count the same debt</h3>
+<span class="finding-location">PRD FR-5/24/25 · addendum (no scope_id)</span></header>
+<div class="finding-fix"><strong>Fix:</strong> One shared payment ledger, and void unpaid Transfers on recompute.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-medium">medium</span>
+<h3 class="finding-title">M1. UJ-5&#x27;s custom-amount step contradicts FR-12 (in both docs)</h3>
+<span class="finding-location">PRD UJ-5 · EXP UJ-5</span></header>
+<div class="finding-fix"><strong>Fix:</strong> She enters three amounts and the fourth auto-fills.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-medium">medium</span>
+<h3 class="finding-title">M2. EXP UJ-4 step 3 wrongly cites FR-25</h3>
+<span class="finding-location">EXP UJ-4</span></header>
+<div class="finding-fix"><strong>Fix:</strong> Cite FR-5 instead; FR-25 belongs only in step 5.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-medium">medium</span>
+<h3 class="finding-title">M3. &#x27;Net balance per member&#x27; means different things across docs</h3>
+<span class="finding-location">PRD FR-5 · EXP IA · mockup</span></header>
+<div class="finding-fix"><strong>Fix:</strong> Pick one meaning and state it.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-medium">medium</span>
+<h3 class="finding-title">M4. The PRD narrows the Home digest rule, and neither doc defines it</h3>
+<span class="finding-location">PRD FR-27 · EXP IA</span></header>
+<div class="finding-fix"><strong>Fix:</strong> Add FR-27 consequences for row types and the close-out rule.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-medium">medium</span>
+<h3 class="finding-title">M5. Who confirms a Guest Stub&#x27;s payment is inconsistent</h3>
+<span class="finding-location">PRD FR-23 vs UJ-3</span></header>
+<div class="finding-fix"><strong>Fix:</strong> Name exactly one role.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-medium">medium</span>
+<h3 class="finding-title">M6. Permissions are underspecified and differ between docs</h3>
+<span class="finding-location">PRD FR-4/9/11/12</span></header>
+<div class="finding-fix"><strong>Fix:</strong> Add a permissions consequence block.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-medium">medium</span>
+<h3 class="finding-title">M7. The UX implies guest-link expiry that the PRD doesn&#x27;t state</h3>
+<span class="finding-location">PRD FR-22 · EXP state table</span></header>
+<div class="finding-fix"><strong>Fix:</strong> Add lifecycle consequences and a Share link control.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-medium">medium</span>
+<h3 class="finding-title">M8. Paying a creditor with no UPI ID is undefined</h3>
+<span class="finding-location">PRD FR-21/22/26</span></header>
+<div class="finding-fix"><strong>Fix:</strong> Define the no-UPI state.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-medium">medium</span>
+<h3 class="finding-title">M9. NFRs live only in the UX</h3>
+<span class="finding-location">EXP a11y/responsive · UX log</span></header>
+<div class="finding-fix"><strong>Fix:</strong> Add a short §6.3 &#x27;Quality floor&#x27;.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-medium">medium</span>
+<h3 class="finding-title">M10. Mark as Paid undo is stated only in UX and architecture</h3>
+<span class="finding-location">PRD FR-23</span></header>
+<div class="finding-fix"><strong>Fix:</strong> State the rule in the PRD.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-medium">medium</span>
+<h3 class="finding-title">M11. Account deletion with open obligations is undefined</h3>
+<span class="finding-location">PRD FR-7</span></header>
+<div class="finding-fix"><strong>Fix:</strong> Block deletion, or define a handover.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-medium">medium</span>
+<h3 class="finding-title">M12. Broken or stale journey traces</h3>
+<span class="finding-location">PRD §4.4, FR-26, §4.2</span></header>
+<div class="finding-fix"><strong>Fix:</strong> §4.4 → UJ-5, and add the missing traces.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-medium">medium</span>
+<h3 class="finding-title">M13. The addendum&#x27;s Settlement entity conflates the act and the instruction</h3>
+<span class="finding-location">addendum</span></header>
+<div class="finding-fix"><strong>Fix:</strong> Split it into Transfer and Payment entities.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-low">low</span>
+<h3 class="finding-title">L1–L15. Minor reference, naming and state gaps</h3>
+<span class="finding-location">various</span></header>
+<div class="finding-note">EXP IA is missing FR refs and a Creditor QR row; stale frontmatter; the backlog misses deferred items; the FR-19 trigger wording; Stub phone states and &#x27;name required&#x27;; Stub deletion surface; partial FR-7 copy quote; contributors/participants; &#x27;By Contribution&#x27; label; label casing; one vs several UPI IDs; the addendum &#x27;method&#x27; field; the Home mockup; split edge cases; close confirmation.</div>
+<div class="finding-fix"><strong>Fix:</strong> See the review file for each fix.</div></article></div></details></section>
+<div class="mechanical"><h3>Mechanical notes</h3><ul><li>FR-1–FR-27 are unique with no gaps. FR-26 and FR-27 are out of section order on purpose, and §8 explains why. All FR cross-references resolve.</li><li>&#x27;Contributors&#x27; (UJ-1, FR-6, Glossary) and &#x27;participants&#x27; are used interchangeably; use &#x27;participants&#x27; throughout.</li><li>&#x27;UPI ID&#x27; is singular in FR-3/21 but &#x27;one or more UPI IDs&#x27; in the Glossary and addendum; pick one, or define a primary ID.</li><li>UJ-3&#x27;s protagonist is unnamed, and UJ-4 lacks the persona/entry/path structure the other journeys use.</li><li>UJ-5 has Divya enter 2 of 4 amounts before auto-fill, but FR-12 requires all but the last (3 of 4). The same error is in EXPERIENCE.md.</li><li>UJ-1 says the Event appears &#x27;the moment logging finishes&#x27;, while UJ-5 says &#x27;next time they open the app&#x27;. Without push notifications, the second is correct.</li></ul></div>
+<footer class="report-footer"><div class="meta"><span>Rubric: .claude/skills/bmad-prd/assets/prd-validation-checklist.md</span><span>Generated: 2026-12-19T18:05:01+05:30</span></div></footer>
+</div></body></html>

@@ -27,7 +27,9 @@ Updated from the original brainstorm to reflect the Group/Event/Stub distinction
 - `Event` — belongs to zero or one `Group`; has participants (`User` | `GuestStub`); has many `Expense`s; status: open | completed; creator reference (only creator can complete).
 - `Expense` — belongs to an `Event`; amount, payer, split type (by-people | by-items), participants + per-participant amounts, optional per-participant note.
 - `LineItem` — belongs to an `Expense` when split type is by-items; name, amount, assigned participants, split method.
-- `Settlement` — from_user, to_user, amount, method (UPI QR | per-app deep link), confirmed (bool, manually set), confirmed_by (self | Group/Event creator for Guest Stub settlements).
+- `Payment` — the only settlement record (PRD 2026-12-20 ledger revision). Fields: scope (the standalone `Event`, or the `Group` for Group-nested Events), from_participant, to_participant (`User` | `GuestStub`), amount, marked_by (participant), marked_at. Created by Mark as Paid. Never rewritten when expenses change.
+- **Balance** (derived, not stored) — per participant per scope: paid for others − own shares + Payments made − Payments received.
+- **Transfer** (derived, not stored) — Net Settlement Engine output, recalculated from Balances on every settle-up view with a deterministic tie-break. Replaces the earlier persisted `Settlement` entity. The `method` field was dropped because the app can't know which app or QR was actually used.
 
 ## Carried forward from original brainstorm (context, not re-litigated this session)
 
