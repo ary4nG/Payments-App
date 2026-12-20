@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRD Validation: Social Finance / UPI Settlement App PRD</title>
+<style>
+  :root {
+    --bg: #fafaf9;
+    --surface: #ffffff;
+    --border: #e7e5e4;
+    --text: #1c1917;
+    --muted: #78716c;
+
+    --verdict-strong: #16a34a;
+    --verdict-adequate: #65a30d;
+    --verdict-thin: #d97706;
+    --verdict-broken: #dc2626;
+
+    --sev-low: #64748b;
+    --sev-medium: #ca8a04;
+    --sev-high: #ea580c;
+    --sev-critical: #dc2626;
+
+    --grade-exc: #16a34a;
+    --grade-good: #65a30d;
+    --grade-fair: #d97706;
+    --grade-poor: #dc2626;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    font-size: 15px;
+  }
+  .container { max-width: 960px; margin: 0 auto; padding: 32px 24px 64px; }
+
+  header.report-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 24px;
+  }
+  .title h1 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+  .title .subtitle { color: var(--muted); font-size: 13px; margin-top: 4px; font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+  .grade {
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-weight: 600;
+    color: white;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+  .grade-excellent { background: var(--grade-exc); }
+  .grade-good { background: var(--grade-good); }
+  .grade-fair { background: var(--grade-fair); }
+  .grade-poor { background: var(--grade-poor); }
+
+  .synthesis {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--muted);
+    border-radius: 8px;
+    padding: 18px 22px;
+    margin-bottom: 24px;
+    font-size: 15.5px;
+  }
+  .synthesis p { margin: 0 0 10px; }
+  .synthesis p:last-child { margin-bottom: 0; }
+
+  .dimension-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .dim-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .dim-card .dim-name { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  .dim-card .dim-verdict { font-size: 14px; font-weight: 600; }
+
+  section.dimension, section.reviewer-section { margin-bottom: 14px; }
+  section.dimension details, section.reviewer-section details {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  section summary {
+    padding: 14px 20px;
+    cursor: pointer;
+    user-select: none;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  section summary::-webkit-details-marker { display: none; }
+  section summary::before {
+    content: "▸";
+    display: inline-block;
+    color: var(--muted);
+    transition: transform 0.15s ease;
+  }
+  section details[open] summary::before { transform: rotate(90deg); }
+  section summary h2 {
+    display: inline;
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    flex: 1;
+  }
+  .verdict-pill {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: white;
+  }
+  .verdict-strong { background: var(--verdict-strong); }
+  .verdict-adequate { background: var(--verdict-adequate); }
+  .verdict-thin { background: var(--verdict-thin); }
+  .verdict-broken { background: var(--verdict-broken); }
+
+  .dim-body { padding: 4px 20px 18px; }
+  .dim-judgment { color: var(--text); font-size: 14.5px; }
+  .dim-judgment p { margin: 0 0 10px; }
+
+  .findings-list { padding: 0 20px 4px; }
+  article.finding {
+    padding: 14px 0;
+    border-top: 1px solid var(--border);
+  }
+  article.finding:first-child { border-top: none; }
+  article.finding header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .badge {
+    font-size: 10.5px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    line-height: 1.4;
+  }
+  .badge-sev-low { background: rgba(100, 116, 139, 0.12); color: var(--sev-low); }
+  .badge-sev-medium { background: rgba(202, 138, 4, 0.14); color: var(--sev-medium); }
+  .badge-sev-high { background: rgba(234, 88, 12, 0.14); color: var(--sev-high); }
+  .badge-sev-critical { background: rgba(220, 38, 38, 0.14); color: var(--sev-critical); }
+  .finding-title { margin: 0; font-size: 15px; font-weight: 500; flex: 1; min-width: 200px; }
+  .finding-location { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12.5px; color: var(--muted); }
+  .finding-note, .finding-fix { margin-top: 6px; font-size: 14px; }
+  .finding-fix strong { color: var(--muted); font-weight: 500; }
+
+  .reviewer-source {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+
+  .mechanical {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-top: 24px;
+    font-size: 14px;
+  }
+  .mechanical h3 { margin: 0 0 10px; font-size: 14px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .mechanical ul { margin: 0; padding-left: 20px; }
+  .mechanical li { margin-bottom: 4px; color: var(--text); }
+
+  footer.report-footer {
+    margin-top: 40px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  footer .meta { display: flex; gap: 24px; flex-wrap: wrap; }
+</style>
+</head>
+<body><div class="container">
+<header class="report-header"><div class="title">
+<h1>Social Finance / UPI Settlement App PRD — Re-validation Report (2026-12-20)</h1><div class="subtitle">_bmad-output/planning-artifacts/prds/prd-paymentCl-2026-07-05/prd.md</div></div>
+<div class="grade grade-poor">Poor</div></header>
+<div class="synthesis"><p>Re-validation after the 2026-12-20 revisions. The quality rubric alone now grades the PRD Good: zero critical or high findings, five dimensions strong or adequate, and Done-ness clarity up from thin to adequate. The ledger that sank the first review is decided and stated once: Payments are the only settlement record, Balances are derived, Transfers are recalculated live, and Group Events settle only through the Group. The &quot;one tap&quot; bet is tagged as an assumption with a spike and fallbacks. The remaining rubric risk sits in the seams the revision opened: guest claims, a Stub&#x27;s UPI ID, the creator fallback, and UJ-1 vs FR-9.</p><p>The formal grade stays Poor only because the adversarial reviewer raised two critical findings, and they are about how a payment gets recorded, not the ledger model. C1: a Payment can only be recorded against a live, unsaved Transfer, so if the list changes while the debtor is in their UPI app, what they paid can&#x27;t be recorded. C2: both sides marking the same Transfer (the default in the in-person Generate QR flow) records two Payments. Both are fixed with a few rules (record what the user saw, plus a free-form Record a payment; detect a matching recent Payment). The adversarial and cross-doc reviewers agree on a short list of high findings: the Balance formula&#x27;s wording, ₹0 exit gates that can be bypassed later, claim-code exposure and claim undo, the &#x27;Start a separate Event&#x27; option, buttons with nowhere to live for the creator fallback and for no-UPI creditors, stale UJ-1 text in EXPERIENCE.md, and MVP scope roughly doubling with no build order. None needs a redesign; these are PRD and EXPERIENCE.md edits.</p></div>
+<div class="dimension-summary">
+<div class="dim-card"><div class="dim-name">Decision-readiness</div><div class="dim-verdict" style="color: var(--verdict-strong)">strong</div></div>
+<div class="dim-card"><div class="dim-name">Substance over theater</div><div class="dim-verdict" style="color: var(--verdict-strong)">strong</div></div>
+<div class="dim-card"><div class="dim-name">Strategic coherence</div><div class="dim-verdict" style="color: var(--verdict-strong)">strong</div></div>
+<div class="dim-card"><div class="dim-name">Done-ness clarity</div><div class="dim-verdict" style="color: var(--verdict-adequate)">adequate</div></div>
+<div class="dim-card"><div class="dim-name">Scope honesty</div><div class="dim-verdict" style="color: var(--verdict-strong)">strong</div></div>
+<div class="dim-card"><div class="dim-name">Downstream usability</div><div class="dim-verdict" style="color: var(--verdict-adequate)">adequate</div></div>
+<div class="dim-card"><div class="dim-name">Shape fit</div><div class="dim-verdict" style="color: var(--verdict-adequate)">adequate</div></div>
+</div>
+<section class="dimension"><details><summary><h2>Decision-readiness</h2><span class="verdict-pill verdict-strong">strong</span></summary>
+<div class="dim-body"><div class="dim-judgment"><p>Decisions are stated with what was given up, and the assumptions index now carries the real premises (OTP/DLT, deep links, honesty). The only miss is a stale §8 Open line.</p></div></div>
+<div class="findings-list"><article class="finding"><header>
+<span class="badge badge-sev-low">low</span>
+<h3 class="finding-title">§8 Open line is stale</h3>
+<span class="finding-location">§8</span></header>
+<div class="finding-note">It says the medium and low findings are still to be worked through; commit 0619c3d resolved them.</div>
+<div class="finding-fix"><strong>Fix:</strong> Update the Open line to say that the 2026-12-20 re-validation findings are what&#x27;s open.</div></article></div></details></section>
+<section class="dimension"><details><summary><h2>Substance over theater</h2><span class="verdict-pill verdict-strong">strong</span></summary>
+<div class="dim-body"><div class="dim-judgment"><p>No theater; every journey drives FRs and the new §6.3 quality floor is testable.</p></div></div>
+<div class="findings-list"></div></details></section>
+<section class="dimension"><details><summary><h2>Strategic coherence</h2><span class="verdict-pill verdict-strong">strong</span></summary>
+<div class="dim-body"><div class="dim-judgment"><p>The thesis still drives scope, and SM-1 now has a window and a revert definition.</p></div></div>
+<div class="findings-list"><article class="finding"><header>
+<span class="badge badge-sev-low">low</span>
+<h3 class="finding-title">SM-C1 still treats closing as the good end state</h3>
+<span class="finding-location">§7 SM-C1</span></header>
+<div class="finding-note">&#x27;Fewer, fully-closed ones&#x27;, yet closing no longer settles anything.</div>
+<div class="finding-fix"><strong>Fix:</strong> Say &#x27;fully settled (every Balance ₹0)&#x27;.</div></article></div></details></section>
+<section class="dimension"><details><summary><h2>Done-ness clarity</h2><span class="verdict-pill verdict-adequate">adequate</span></summary>
+<div class="dim-body"><div class="dim-judgment"><p>Up from thin. Ledger, permissions and split arithmetic are testable. Gaps remain where the revision opened new seams.</p></div></div>
+<div class="findings-list"><article class="finding"><header>
+<span class="badge badge-sev-medium">medium</span>
+<h3 class="finding-title">Balance formula reads two ways</h3>
+<span class="finding-location">Glossary Balance; addendum</span></header>
+<div class="finding-note">&#x27;Paid for others − own shares&#x27; takes the payer&#x27;s own share off twice if read literally.</div>
+<div class="finding-fix"><strong>Fix:</strong> Write &#x27;total paid as Paid by − all own shares + Payments made − Payments received&#x27;, add &#x27;Balances in a scope sum to ₹0&#x27;, and give a worked example.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-medium">medium</span>
+<h3 class="finding-title">Creator fallback has no button</h3>
+<span class="finding-location">FR-23, FR-28 vs FR-24/25</span></header>
+<div class="finding-note">Stub-to-Stub and former-member Transfers can only be marked by the creator, but non-parties see no action.</div>
+<div class="finding-fix"><strong>Fix:</strong> Give the scope creator a mark/undo control on rows with no registered party, and state that whoever can mark can undo.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-medium">medium</span>
+<h3 class="finding-title">Duplicate or stale marks unhandled</h3>
+<span class="finding-location">FR-23</span></header>
+<div class="finding-note">Both sides can mark from screens that were already open, which double-records a Payment.</div>
+<div class="finding-fix"><strong>Fix:</strong> Record the amount shown on screen, and reject or confirm a duplicate.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-medium">medium</span>
+<h3 class="finding-title">Claim merge and undo underspecified</h3>
+<span class="finding-location">FR-19</span></header>
+<div class="finding-note">Payments between the Stub and the person claiming it become self-payments; splitting shares back apart on undo has no rule.</div>
+<div class="finding-fix"><strong>Fix:</strong> Specify the merge rules, or model the claim as a link that undo removes.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-medium">medium</span>
+<h3 class="finding-title">Forwarded guest link or visible claim code gives full Group access</h3>
+<span class="finding-location">FR-18, FR-19, FR-28</span></header>
+<div class="finding-note">Claims are self-confirmed.</div>
+<div class="finding-fix"><strong>Fix:</strong> State it as a deliberate trade-off, or require approval.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-medium">medium</span>
+<h3 class="finding-title">Stub UPI ID editable by anyone with no trail</h3>
+<span class="finding-location">FR-17</span></header>
+<div class="finding-note">That one field decides where money goes.</div>
+<div class="finding-fix"><strong>Fix:</strong> Record who set or changed it and show it, or restrict who can edit it.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-medium">medium</span>
+<h3 class="finding-title">Expense deletion leaves no trace</h3>
+<span class="finding-location">FR-29</span></header>
+<div class="finding-note">This contradicts FR-28&#x27;s &#x27;every change is visible&#x27;.</div>
+<div class="finding-fix"><strong>Fix:</strong> Leave a visible &#x27;deleted by&#x27; line.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-medium">medium</span>
+<h3 class="finding-title">Guest page vs phone or no-UPI payee conflicts</h3>
+<span class="finding-location">FR-22, FR-3, §6.3</span></header>
+<div class="finding-note">FR-22 inherits FR-21&#x27;s phone fallback, which FR-3 forbids on that page.</div>
+<div class="finding-fix"><strong>Fix:</strong> Never show the phone fallback on the guest page; say &#x27;Ask {name} how to pay&#x27;.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-low">low</span>
+<h3 class="finding-title">A discount can push a share below ₹0</h3>
+<span class="finding-location">FR-16</span></header>
+<div class="finding-fix"><strong>Fix:</strong> Choose a rule: block the save, or redistribute.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-low">low</span>
+<h3 class="finding-title">Leaving a Group doesn&#x27;t cover later Balance changes</h3>
+<span class="finding-location">FR-4</span></header>
+<div class="finding-fix"><strong>Fix:</strong> Keep people who left as visible &#x27;left&#x27; members while their Balance is non-zero.</div></article></div></details></section>
+<section class="dimension"><details><summary><h2>Scope honesty</h2><span class="verdict-pill verdict-strong">strong</span></summary>
+<div class="dim-body"><div class="dim-judgment"><p>Never, rejected, cut and deferred are separated, and the assumptions are indexed.</p></div></div>
+<div class="findings-list"><article class="finding"><header>
+<span class="badge badge-sev-low">low</span>
+<h3 class="finding-title">Former-member retention has no DPDP assumption tag</h3>
+<span class="finding-location">FR-7</span></header>
+<div class="finding-fix"><strong>Fix:</strong> Tag it and index it.</div></article></div></details></section>
+<section class="dimension"><details><summary><h2>Downstream usability</h2><span class="verdict-pill verdict-adequate">adequate</span></summary>
+<div class="dim-body"><div class="dim-judgment"><p>Traces resolve and terminology is consistent; UJ-1 now lags FR-9.</p></div></div>
+<div class="findings-list"><article class="finding"><header>
+<span class="badge badge-sev-medium">medium</span>
+<h3 class="finding-title">UJ-1 skips the choice FR-9 now forces</h3>
+<span class="finding-location">UJ-1, FR-9</span></header>
+<div class="finding-fix"><strong>Fix:</strong> Show the choice, or drop &#x27;Start a separate Event&#x27;.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-low">low</span>
+<h3 class="finding-title">Guest link per Stub vs per scope</h3>
+<span class="finding-location">Glossary, FR-18, FR-22</span></header>
+<div class="finding-fix"><strong>Fix:</strong> Use one rule consistently.</div></article></div></details></section>
+<section class="dimension"><details><summary><h2>Shape fit</h2><span class="verdict-pill verdict-adequate">adequate</span></summary>
+<div class="dim-body"><div class="dim-judgment"><p>The shape suits the stakes; some exact UI copy is duplicated from EXPERIENCE.md.</p></div></div>
+<div class="findings-list"><article class="finding"><header>
+<span class="badge badge-sev-low">low</span>
+<h3 class="finding-title">Exact UI copy spread through the FRs</h3>
+<span class="finding-location">FR-1, FR-10, FR-18, FR-21, FR-22, FR-27</span></header>
+<div class="finding-fix"><strong>Fix:</strong> Defer the copy to EXPERIENCE.md, as FR-7 already does.</div></article></div></details></section>
+<section class="reviewer-section"><details><summary><h2>Adversarial review</h2><span class="reviewer-source">review-adversarial-general.md</span></summary>
+<div class="dim-body"><div class="dim-judgment"><p>The ledger model holds and the old double-count is gone. But payment capture into that ledger was never designed, and the revisions opened holes around exits and claims. 23 findings: 2 critical, 6 high, 8 medium, 7 low. All previous critical and high findings are resolved or partly resolved.</p></div></div>
+<div class="findings-list"><article class="finding"><header>
+<span class="badge badge-sev-critical">critical</span>
+<h3 class="finding-title">C1. A Payment can only be recorded against a live, unsaved Transfer</h3>
+<span class="finding-location">FR-23, FR-24/25</span></header>
+<div class="finding-note">The debtor pays ₹847 in GPay; meanwhile an Expense is edited, the list changes, and their row is gone.</div>
+<div class="finding-fix"><strong>Fix:</strong> Record the (from, to, amount) the user saw and paid, and add a free-form &#x27;Record a payment&#x27;.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-critical">critical</span>
+<h3 class="finding-title">C2. Both sides marking the same Transfer records two Payments</h3>
+<span class="finding-location">FR-23, FR-26</span></header>
+<div class="finding-note">Priya taps Mark as Paid and Ary taps Mark as received on his older screen, so the app then tells Ary to pay Priya ₹847.</div>
+<div class="finding-fix"><strong>Fix:</strong> Check for a matching recent Payment and ask &#x27;Same payment?&#x27;.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-high">high</span>
+<h3 class="finding-title">H1. Balance formula subtracts own share twice</h3>
+<span class="finding-location">Glossary, addendum</span></header>
+<div class="finding-fix"><strong>Fix:</strong> Use &#x27;total paid on Expenses&#x27; and a sum-to-zero check.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-high">high</span>
+<h3 class="finding-title">H2. ₹0 exit gates checked only once</h3>
+<span class="finding-location">FR-4, FR-7, FR-20</span></header>
+<div class="finding-note">Reopen, edits and undo can move Balances after someone has left or been deleted.</div>
+<div class="finding-fix"><strong>Fix:</strong> Keep people who left as &#x27;left&#x27; members, visible while their Balance is non-zero.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-high">high</span>
+<h3 class="finding-title">H3. Anyone with the claim code can claim a Stub</h3>
+<span class="finding-location">FR-18, FR-19</span></header>
+<div class="finding-note">Money owed to the Stub is redirected to the claimant&#x27;s UPI ID.</div>
+<div class="finding-fix"><strong>Fix:</strong> Show the code only to the Stub&#x27;s creator, and require the creator to approve claims.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-high">high</span>
+<h3 class="finding-title">H4. Claim undo can&#x27;t work once shares are combined</h3>
+<span class="finding-location">FR-19</span></header>
+<div class="finding-fix"><strong>Fix:</strong> Store the claim as a Stub→account link, and limit who can undo it.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-high">high</span>
+<h3 class="finding-title">H5. &#x27;Start a separate Event&#x27; can&#x27;t split one shared bill</h3>
+<span class="finding-location">FR-9, UJ-1</span></header>
+<div class="finding-fix"><strong>Fix:</strong> Drop it from MVP and keep &#x27;Add them to the Group too&#x27;.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-high">high</span>
+<h3 class="finding-title">H6. MVP roughly doubled with no build order</h3>
+<span class="finding-location">§6.1</span></header>
+<div class="finding-fix"><strong>Fix:</strong> Add three build slices; claim, deletion and reopen history come last.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-medium">medium</span>
+<h3 class="finding-title">M1. Debts of former members and Stubs can never be settled; no write-off</h3>
+<span class="finding-location">FR-7, FR-20</span></header>
+<div class="finding-fix"><strong>Fix:</strong> Add &#x27;Forgive / write off&#x27; as a kind of Payment.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-medium">medium</span>
+<h3 class="finding-title">M2. The engine routes to payees the debtor can&#x27;t pay</h3>
+<span class="finding-location">FR-25</span></header>
+<div class="finding-fix"><strong>Fix:</strong> Tie-break order: avoid Stub/former-member pairs, prefer payees with a UPI ID.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-medium">medium</span>
+<h3 class="finding-title">M3. Expense deletion leaves no trace</h3>
+<span class="finding-location">FR-29</span></header>
+<div class="finding-fix"><strong>Fix:</strong> A tombstone line, plus restore.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-medium">medium</span>
+<h3 class="finding-title">M4. &#x27;Add them to the Group too&#x27; exposes the full history</h3>
+<span class="finding-location">FR-9</span></header>
+<div class="finding-fix"><strong>Fix:</strong> Show what joining exposes.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-medium">medium</span>
+<h3 class="finding-title">M5. Participant removal can remove the payer</h3>
+<span class="finding-location">FR-9</span></header>
+<div class="finding-fix"><strong>Fix:</strong> Allow removal only if absent from every record.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-medium">medium</span>
+<h3 class="finding-title">M6. The ₹0 floor on discounts breaks the exact-sum rule</h3>
+<span class="finding-location">FR-16</span></header>
+<div class="finding-fix"><strong>Fix:</strong> Block the save and suggest By Contribution.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-medium">medium</span>
+<h3 class="finding-title">M7. The phone opt-in can be extracted, and leaks through the guest page</h3>
+<span class="finding-location">FR-3, FR-22</span></header>
+<div class="finding-fix"><strong>Fix:</strong> Never show it on the guest page.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-medium">medium</span>
+<h3 class="finding-title">M8. Mark and undo authority undefined when no registered party</h3>
+<span class="finding-location">FR-28</span></header>
+<div class="finding-fix"><strong>Fix:</strong> Whoever can mark can undo; the scope creator is the fallback.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-low">low</span>
+<h3 class="finding-title">L1–L7. Frontmatter status, addendum lag, first-name collisions, creator succession, guest page wording, code vs link scope, &#x27;final&#x27; label</h3>
+<span class="finding-location">various</span></header>
+<div class="finding-fix"><strong>Fix:</strong> See the review file.</div></article></div></details></section>
+<section class="reviewer-section"><details><summary><h2>Cross-document consistency</h2><span class="reviewer-source">review-cross-doc-consistency.md</span></summary>
+<div class="dim-body"><div class="dim-judgment"><p>The core model now reads the same in the PRD and EXPERIENCE.md, and every FR reference (FR-1 to FR-29) resolves. Remaining: some old-model passages in EXPERIENCE.md, new PRD rules with no UX surface yet, and an addendum and architecture memlog that lag. 25 findings: 2 high, 10 medium, 13 low. All previous high and medium findings are resolved.</p></div></div>
+<div class="findings-list"><article class="finding"><header>
+<span class="badge badge-sev-high">high</span>
+<h3 class="finding-title">H1. EXP UJ-1 still creates the guest by typing a phone number</h3>
+<span class="finding-location">EXP UJ-1; PRD FR-9, FR-17</span></header>
+<div class="finding-fix"><strong>Fix:</strong> Add a direct name-only &#x27;Add as guest&#x27;, and fix UJ-1.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-high">high</span>
+<h3 class="finding-title">H2. Mark as received has no reachable control in two required cases</h3>
+<span class="finding-location">PRD FR-23, FR-26, FR-28</span></header>
+<div class="finding-note">A creditor with no UPI ID loses the Generate QR view; the creator fallback collides with &#x27;no action for non-parties&#x27;.</div>
+<div class="finding-fix"><strong>Fix:</strong> Put Mark as received on the Transfer row itself, and give the creator fallback a control.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-medium">medium</span>
+<h3 class="finding-title">M1–M10. Old search wording; missing D1 choice in UJ-1; no Paid by selector, Stub UPI ID field, removal/leave controls, or OTP-limit states in EXP; guest-page no-UPI behaviour; missing link/code surfaces; DPDP note only in memlog; addendum and architecture memlog lag</h3>
+<span class="finding-location">EXP, addendum, arch memlog</span></header>
+<div class="finding-fix"><strong>Fix:</strong> See the review file.</div></article>
+<article class="finding"><header>
+<span class="badge badge-sev-low">low</span>
+<h3 class="finding-title">L1–L13. Split rules, smaller states, claim details, Stub cleanup, former-member edge cases, citation gaps, terminology, backlog, housekeeping</h3>
+<span class="finding-location">various</span></header>
+<div class="finding-fix"><strong>Fix:</strong> See the review file. All four mockups predate the 2026-12-20 revisions.</div></article></div></details></section>
+<div class="mechanical"><h3>Mechanical notes</h3><ul><li>FR-27 has two &#x27;Consequences (testable)&#x27; headings; merge them.</li><li>FR-26 to FR-29 sit out of section order on purpose, but the PRD no longer explains why. Add one line to §0.</li><li>The §8 assumption for FR-23 (honesty) has no inline tag in FR-23.</li><li>The guest link is called &#x27;private&#x27; in some places and &#x27;public&#x27; in others; pick one wording.</li><li>The &#x27;Settlement&#x27; glossary entry no longer covers Mark as received; redefine it or drop it.</li><li>FR-7 keeps the &#x27;first name&#x27;, but FR-2 collects only a display name. Define first name, and how two &#x27;Priya (left)&#x27; entries are told apart.</li><li>Addendum: Event lacks status history, Expense lacks a deletion record, and &#x27;group 2 re-check&#x27; is an internal label.</li></ul></div>
+<footer class="report-footer"><div class="meta"><span>Rubric: .claude/skills/bmad-prd/assets/prd-validation-checklist.md</span><span>Generated: 2026-12-20T18:04:55+05:30</span></div></footer>
+</div></body></html>
