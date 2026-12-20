@@ -59,3 +59,9 @@ From the original brainstorm: would auto-mark a debt settled the moment payment 
 ## 10. Contact access (picker and sync)
 
 **Deferred from MVP (2026-12-20).** Two levels were considered. (a) A one-at-a-time "Pick from contacts" button using the browser's Contact Picker API. It is available only in Chrome on Android and Samsung Internet, not Safari/iOS, desktop or Firefox, and fills just the chosen number. (b) Full address-book sync to find which contacts are on the app. Browsers can't do this, so it needs a native app, and it means storing non-users' phone numbers, which is a consent problem under India's DPDP Act 2023. Revisit (a) any time as a small convenience, and (b) only with a native app and an explicit opt-in.
+
+## 11. Smaller deferrals from the PRD revisions (2026-12-20)
+
+- **Partial payments:** Mark as Paid records a Transfer's full amount.
+- **Multiple payers for one Expense:** the workaround is two Expenses.
+- **Two-step payment confirmation:** both sides confirming before a Payment counts. MVP uses one side's mark plus undo.

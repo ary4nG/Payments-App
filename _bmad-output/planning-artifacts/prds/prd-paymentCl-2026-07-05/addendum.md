@@ -37,7 +37,7 @@ TRAI rules require every A2P SMS to Indian numbers, including OTPs, to use a DLT
 
 Updated from the original brainstorm to reflect the Group/Event/Stub distinctions surfaced in this PRD session:
 
-- `User` — phone number (verified), upi_id (optional, at most one), pay_by_phone_opt_in (bool, default false).
+- `User` — phone number (verified), upi_id (optional, at most one), pay_by_phone_opt_in (bool, default false), deleted_at. On deletion: phone, UPI ID, login and settings are erased; only first name is kept, displayed as "{first name} (left)" (PRD FR-7).
 - `GuestStub` — name, upi_id (optional), claim_code (8-char random, replaced with the link), claimed_by_user, claimed_at; no phone number. Can be an Expense payer. Claimed into a `User` via guest link or claim code (PRD FR-19); a claim is reversible by the creator.
 - `GuestLink` — stub, scope (standalone `Event` or `Group`), token (long random), created_at, revoked_at. One active link per stub per scope.
 - `Group` — persistent; creator reference (passes on like Event's); has members (`User` | `GuestStub`); has many `Event`s; exposes aggregate net balance per member.

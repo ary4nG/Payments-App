@@ -10,7 +10,7 @@ updated: 2026-12-20
 
 ## 0. Document Purpose
 
-This PRD scopes the MVP of a web-based, UPI-native social expense app for India. It's written for the builder (Ary) and whoever picks up UX/architecture next. Structure: Glossary-anchored vocabulary, features grouped with FRs nested and globally numbered, assumptions tagged inline (`[ASSUMPTION]`) and indexed in §8. Builds on the prior brainstorming session (`brainstorm-output.md`) — this PRD supersedes that document's feature list where the two differ (notably: Events/Groups structure, OCR deferral, web-only scope). Revised 2026-12-13 to reflect decisions made during UX design (`ux-paymentCl-2026-08-09/EXPERIENCE.md`) and early architecture (`architecture-paymentCl-2026-08-10`) so the three documents agree; see §8.
+This PRD scopes the MVP of a web-based, UPI-native social expense app for India. It's written for the builder (Ary) and whoever picks up UX/architecture next. Structure: Glossary-anchored vocabulary, features grouped with FRs nested and globally numbered, assumptions tagged inline (`[ASSUMPTION]`) and indexed in §8. Builds on the prior brainstorming session (`brainstorm-output.md`) — this PRD supersedes that document's feature list where the two differ (notably: Events/Groups structure, OCR deferral, web-only scope). Revised 2026-12-13 to reflect decisions made during UX design (`ux-paymentCl-2026-08-09/EXPERIENCE.md`) and early architecture (`architecture-paymentCl-2026-08-10`) so the three documents agree, and again on 2026-12-20 to resolve the PRD validation findings. Revision history is in `.memlog.md` (this folder) and the git log.
 
 ## 1. Vision
 
@@ -33,8 +33,8 @@ This product closes that gap. It's a web app where a group of friends can log a 
 - **UJ-1. Ary logs a restaurant bill, split by items, inside a group.**
   - **Persona + context:** Ary just paid the full bill for a group dinner with his regular friend group.
   - **Entry state:** Authenticated, on the web app, on his phone's browser.
-  - **Path:** Opens the Events tab → creates a new Event → attaches his existing Group (all regular members auto-added as contributors) → one friend present has no account, so Ary adds a temporary Guest Stub in their place → chooses **Split by Items** → manually enters each line item from the bill → for the pizza, assigns multiple people and picks **Custom Split** (uneven slices eaten) → for tax/extra charges, picks **Split by Contribution** (proportional to what each person ordered) → finishes logging.
-  - **Climax:** The Event appears on every participant's app the moment logging finishes — each person can immediately see their exact owed amount.
+  - **Path:** Opens the Events tab → creates a new Event → attaches his existing Group (all regular members auto-added as participants) → one friend present has no account, so Ary adds a temporary Guest Stub in their place → chooses **Split by Items** → manually enters each line item from the bill → for the pizza, assigns multiple people and picks **Custom** (uneven slices eaten) → for tax/extra charges, picks **Split by Contribution** (proportional to what each person ordered) → finishes logging.
+  - **Climax:** The next time each participant opens the app (there are no push notifications), the Event is there with their exact share.
   - **Resolution:** Once all the bills are in, Ary closes the Event so no further expenses can be added. Only Ary, as creator, can do this. Because the Event belongs to a Group, nobody settles it on its own: everyone pays through the Group's settle-up, before or after the close (see UJ-2).
   - **Edge case:** The friend without an account is represented by a Guest Stub for the whole flow; someone still has to settle their share on their behalf later (see UJ-3).
 
@@ -46,18 +46,23 @@ This product closes that gap. It's a web app where a group of friends can log a 
   - **Resolution:** Her Transfer disappears from the Group's settle-up, and Ary sees the balances update. Once every balance in the Group reaches ₹0, the Group shows "Settled up".
 
 - **UJ-3. The guest without the app settles via a shared link.**
-  - **Persona + context:** The friend Ary added as a Guest Stub during UJ-1.
+  - **Persona + context:** Karan, the friend Ary added as a Guest Stub during UJ-1.
   - **Entry state:** No account, no app installed.
   - **Path:** Ary shares the guest's private link with them outside the app (WhatsApp/SMS) → they open it on their own phone → same settlement screen as UJ-2 (QR + per-app deep-link icons), no login required.
   - **Climax:** They pay via whichever UPI app they already have.
   - **Resolution:** Since they have no account, Ary, who is the person owed on the guest's Transfer, taps **Mark as received** back in the app (FR-23).
 
-- **UJ-4. Rahul checks his overall tab with a friend group.** Rahul, part of a recurring dinner/trip friend group, opens that Group and sees one aggregate net number — what he owes or is owed across every Event ever logged with that group, not just the most recent one. If he wants to actually settle rather than just check, he taps **Settle up**, which shows the fewest Transfers (who pays whom) needed to bring every Group balance to ₹0. It is worked out from current balances at that moment, so payments already made are accounted for.
+- **UJ-4. Rahul checks his overall tab with a friend group.**
+  - **Persona + context:** Rahul is part of a recurring dinner/trip friend group.
+  - **Entry state:** Authenticated; the Group has several Events, some open and some closed.
+  - **Path:** Opens the Groups tab → opens the Group.
+  - **Climax:** He sees one net number: what he owes or is owed across every Event ever logged in the Group, not just the most recent one.
+  - **Resolution:** To settle rather than just check, he taps **Settle up**, which shows the fewest Transfers (who pays whom) needed to bring every Group Balance to ₹0. It is worked out from current Balances at that moment, so payments already made are accounted for.
 
 - **UJ-5. Divya logs a cab ride, split by people, standalone.**
   - **Persona + context:** Divya paid for a cab home with three roommates — a one-off, not worth wrapping in a Group.
   - **Entry state:** Authenticated; all three roommates already have accounts.
-  - **Path:** Opens the Events tab → creates a standalone Event (no Group) → adds the three roommates by phone-number search → chooses **Split by People** → enters the ₹640 total and sees the even split → switches to custom amounts because one roommate was dropped off first → enters amounts for two people; the last person's amount auto-fills as the remainder → adds a note "dropped off first" on the shorter fare → finishes logging.
+  - **Path:** Opens the Events tab → creates a standalone Event (no Group) → adds the three roommates by phone-number search → chooses **Split by People** → enters the ₹640 total and sees the even split → switches to custom amounts because one roommate was dropped off first → enters amounts for three of the four people; the fourth person's amount auto-fills as the remainder → adds a note "dropped off first" on the shorter fare → finishes logging.
   - **Climax:** Each roommate sees a flat per-person amount (plus Divya's note, where relevant) the next time they open the app.
   - **Resolution:** She leaves the Event open; nothing forces a casual Event to be closed.
   - **Edge case:** If her custom amounts exceed the total, so that the remainder would be negative, the app blocks saving.
@@ -66,13 +71,14 @@ This product closes that gap. It's a web app where a group of friends can log a 
 
 - **User** — A person with an account. Has at most one UPI ID (optional, editable any time) and can opt in to being paid at their verified phone number.
 - **Group** — A persistent, named collection of members (Users and/or Guest Stubs) representing people who share expenses repeatedly (e.g. a friend circle). Exists independently of any Event. Shows an aggregate running net balance across all Events ever logged within it. A Group is the place where its Events are settled: all paying for Events inside a Group happens through the Group's settle-up.
-- **Event** — The primary unit for logging a shared expense (or set of expenses). Can be standalone or created inside a Group, in which case all Group members are auto-added as contributors. Has a lifecycle: open (expenses can be added) → completed (no more expenses can be added), and can only be completed by its creator. Completing an Event only locks it. It doesn't settle anyone and isn't needed for settling. "Completed" is the internal state name; user-facing copy calls the action **Close event** and the state **Closed**.
+- **Event** — The primary unit for logging a shared expense (or set of expenses). Can be standalone or created inside a Group, in which case all Group members are auto-added as participants. Has a lifecycle: open (expenses can be added) → completed (no more expenses can be added), and can only be completed by its creator. Completing an Event only locks it. It doesn't settle anyone and isn't needed for settling. "Completed" is the internal state name; user-facing copy calls the action **Close event** and the state **Closed**.
 - **Expense** — A single logged cost within an Event: amount, payer ("Paid by", which can differ from whoever logged it), participants, split method, and who logged and last edited it.
 - **Creator** — The person who created an Event or Group. The role has a few extra powers (FR-28) and passes on automatically if the creator deletes their account.
 - **Split by People** — Logging method: list Event participants, then split a total amount evenly or via custom per-person amounts (with optional per-person notes).
 - **Split by Items** — Logging method: manually enter each line item, assign participants per item (evenly or custom), then split tax/charges evenly, by Contribution, or custom.
 - **Split by Contribution** — Splitting tax/charges proportionally to what each participant's own items cost. The on-screen label may shorten this to "By Contribution".
 - **Guest Stub** — A temporary participant profile standing in for someone without a User account. Has a name (required), no phone number, a private guest link (FR-22) and a claim code (FR-18). Can pay for Expenses (be the Paid by) and can have an optional UPI ID so others can pay them. Persists only while it has an uncleared balance or belongs to a Group; otherwise eligible for deletion. Becomes a real account when the actual person claims it through the guest link or the claim code (FR-19).
+- **Former member** — What a deleted account becomes (FR-7): a stub shown as first name plus "(left)", keeping only that name and their shares of shared records. Nobody can log in as, find, add or claim it.
 - **Payment** — A record that money moved: "Priya paid Ary ₹847", with who marked it and when. Created when either side marks a Transfer: the debtor taps **Mark as Paid**, or the creditor taps **Mark as received**. Payments are the only record of settling. They are never rewritten when expenses change or the Transfer list is recalculated. Either side can undo a Payment; an undone Payment stops counting but stays visible in the payment history.
 - **Balance** — What a participant is owed (positive) or owes (negative) in a scope (a standalone Event, or a Group with all its Events). It is calculated, never stored: what they paid for others − their own shares + Payments they made − Payments they received.
 - **Settled** — Every balance in the scope is ₹0. Calculated automatically and shown as "Settled up". Nobody marks it.
@@ -100,7 +106,7 @@ A new User creates an account using only their phone number and an OTP — no pa
 **Notes:** `[ASSUMPTION]` OTP SMS to Indian numbers must go through a DLT-registered sender and approved templates (TRAI). The MVP assumes a managed OTP provider that sends through its own DLT registration, so the builder doesn't register a business for DLT. Confirm the provider during architecture.
 
 #### FR-2: First-run profile setup
-On first sign-in, the User sets up personal info. UPI ID is an optional field at this stage.
+On first sign-in, the User sets a display name (required) and optionally their UPI ID. Nothing else is collected.
 
 #### FR-3: Deferred UPI ID setup
 A User can add or edit their UPI ID at any point after sign-up. Until a UPI ID is set, the app shows a message that UPI-dependent features (i.e. being paid via deep link/QR) are unavailable to them.
@@ -114,6 +120,9 @@ A User can add or edit their UPI ID at any point after sign-up. Until a UPI ID i
 Because there are no push notifications (§6.2), the app's default landing surface summarizes what needs the User's attention: balances they owe, balances owed to them, and Events they created that are awaiting close-out. Realizes UJ-2.
 
 **Consequences (testable):**
+- Balances appear as one row per Group or standalone Event where the User's Balance isn't ₹0.
+
+**Consequences (testable):**
 - "Awaiting close-out" means an open Event the User created with no new expenses for 7 days. Home suggests closing it ("Goa Dinner: no new expenses for 7 days. Close it?"). The app never closes it automatically.
 - When nothing needs attention, Home states this plainly rather than showing an error or a celebratory empty state.
 - The Groups and Events tabs remain the exhaustive lists; Home is a summary only.
@@ -122,7 +131,7 @@ Because there are no push notifications (§6.2), the app's default landing surfa
 ---
 
 ### 4.2 Groups
-**Description:** Persistent collections of people who transact together repeatedly. Groups exist independently of Events — creating an Event never requires a Group. Realizes UJ-4.
+**Description:** Persistent collections of people who transact together repeatedly. Groups exist independently of Events — creating an Event never requires a Group. Realizes UJ-1, UJ-4.
 
 **Functional Requirements:**
 
@@ -135,30 +144,34 @@ A User can create a Group and add members (existing Users and/or Guest Stubs).
 - Any member can add members. A member can leave, or be removed by the Group creator, only when their Group Balance is ₹0. Groups cannot be deleted in MVP. (Full permission rules: FR-28.)
 
 #### FR-5: Group aggregate balance
-A User can view a Group's running net balance per member, aggregated across every Event ever logged within that Group. Realizes UJ-4.
+A User can view each member's Group Balance (as defined in the Glossary): what that member is owed or owes across every Event ever logged within that Group. Realizes UJ-4.
 
 **Consequences (testable):**
 - A member's Group Balance covers every Event in the Group, open or closed, plus every Payment recorded in the Group. Balances from different Events cancel out against each other.
 
 #### FR-6: Attach a Group to an Event
-When creating an Event inside a Group, all current Group members are automatically added as Event contributors.
+When creating an Event inside a Group, all current Group members are automatically added as Event participants. Realizes UJ-1.
 
 #### FR-7: Historical data survives account deletion
-If a User deletes their account, past Groups/Events/Expenses they were part of are not deleted or altered — they remain visible to remaining participants, with the deleted User shown as a removed/former-member placeholder.
+If a User deletes their account, it becomes a **former member** stub, shown as their first name with "(left)" (e.g. "Priya (left)"). Past Groups, Events, Expenses and Payments they were part of are not deleted or altered. They remain visible to the remaining participants, because they are part of those people's records too.
 
 **Consequences (testable):**
-- A User can delete their account from Profile. A confirmation step states the consequence in full ("Your name will show as removed in past Groups and Events others can still see — this can't be undone") before deletion can proceed.
+- Deletion removes their login, phone number, UPI ID and settings. A former member can't be found in search, added to anything new, or claimed by anyone.
+- Only their first name and their shares of Expenses and Payments are kept.
+- Deletion is allowed even with a non-zero Balance, but the confirmation lists any open Balances first ("You still owe ₹500 in Goa Crew. Deleting your account won't cancel it — others will still see it.").
+- After deletion, the other side of any Transfer with a former member can still record it. Someone who owed them pays another way (they no longer have a UPI ID) and taps Mark as Paid; someone they paid before leaving taps Mark as received.
+- A User can delete their account from Profile. A confirmation step states the consequence in full before deletion can proceed: their first name stays in shared history marked "(left)", open Balances aren't cancelled, and this can't be undone. Exact copy is in EXPERIENCE.md.
 - If the deleted User created any Groups or Events, the creator role passes on automatically. For an Event inside a Group, it goes to the Group's creator. Otherwise it goes to the remaining registered participant or member who was added earliest.
 
 ---
 
 ### 4.3 Events
-**Description:** The unit where an actual expense gets logged, split, and eventually closed. Realizes UJ-1.
+**Description:** The unit where an actual expense gets logged, split, and eventually closed. Realizes UJ-1, UJ-5.
 
 **Functional Requirements:**
 
 #### FR-8: Create an Event
-A User can create an Event, either standalone or nested inside an existing Group. Realizes UJ-1.
+A User can create an Event, either standalone or nested inside an existing Group. Realizes UJ-1, UJ-5.
 
 #### FR-9: Ad-hoc participants
 Any registered participant can add people to an Event beyond (or instead of) a Group's members — existing Users or new Guest Stubs. Only the Event creator can remove a participant, and only if that person has no share in any of the Event's expenses.
@@ -169,13 +182,17 @@ Any registered participant can add people to an Event beyond (or instead of) a G
 - Full-number lookups are limited per User per day (e.g. 50).
 - Other Users' phone numbers are never shown anywhere in the app, except through the opt-in payment fallback (FR-3). The app does not access device contacts (§6.2).
 - When no match is found, the person can be added as a Guest Stub (FR-17) from the same flow.
+- When adding someone who isn't a member of the Group an Event belongs to, the person adding chooses: **Add them to the Group too** (they join the Group and this Event), or **Start a separate Event** (a new standalone Event with the person adding and the new person; others can be added). A non-member is never added to a Group Event without being added to the Group, because Group Events are settled only through the Group (FR-25).
 
 #### FR-10: Close an Event
-Only the Event's creator can close it (internal state: completed). Once closed, no further expenses can be added. Closing is separate from settling: people can pay before or after close (FR-23), and closing changes no Balance. Closing is optional, and an Event may stay open indefinitely.
+Only the Event's creator can close it (internal state: completed), and the creator can reopen it at any time. Once closed, no further expenses can be added until it is reopened. Closing is separate from settling: people can pay before or after close (FR-23), and closing changes no Balance. Closing is optional, and an Event may stay open indefinitely.
 
 **Consequences (testable):**
 - A non-creator attempting to close the Event is rejected.
 - Once completed, expense-logging UI for that Event is disabled.
+- The close confirmation reads: "No more expenses can be added. You can reopen it later."
+- Reopening re-enables expenses. The Event shows its status history ("Closed by Ary · 20 Dec · Reopened by Ary · 22 Dec"), and a standalone Event's settle-up goes back to provisional. Payments are unaffected.
+- Closing and reopening are rejected if they conflict with an expense being saved at the same moment; the later action is retried against the current state.
 - An Event is never closed automatically, including when its Balances reach ₹0. A zero balance may be temporary (e.g. mid-trip). The creator is prompted via Home instead (FR-27).
 
 #### FR-11: Edit a logged Expense
@@ -200,8 +217,8 @@ Built for friends who trust each other, so it is permissive but every change is 
 | Add people to an Event or Group | Any registered participant or member (FR-4, FR-9, FR-17). |
 | Remove someone from an Event | The Event creator, only if that person has no share in any Expense (FR-9). |
 | Remove a Group member, or leave a Group | The Group creator, or the member themselves, only when their Group Balance is ₹0 (FR-4). |
-| Close an Event | The Event creator (FR-10). |
-| Mark a Transfer as paid | Either side: the debtor (**Mark as Paid**) or the creditor (**Mark as received**). For a Guest Stub's Transfer, the registered person on the other side, with the Event or Group creator as a fallback (FR-23). |
+| Close or reopen an Event | The Event creator (FR-10). |
+| Mark a Transfer as paid | Either side: the debtor (**Mark as Paid**) or the creditor (**Mark as received**). For a Transfer with a Guest Stub or a former member (FR-7), the registered person on the other side, with the Event or Group creator as a fallback (FR-23). |
 | Undo a Payment | Either side of it (FR-23). |
 
 **Consequences (testable):**
@@ -217,7 +234,7 @@ While the Event is open, an Expense can be deleted by the same people who can ed
 ---
 
 ### 4.4 Expense Logging — Split by People
-**Description:** The simpler logging mode: no itemization, just an amount split across selected participants. Realizes UJ-1.
+**Description:** The simpler logging mode: no itemization, just an amount split across selected participants. Realizes UJ-5.
 
 **Functional Requirements:**
 
@@ -227,7 +244,8 @@ The person logging chooses who paid (**Paid by**, defaulting to themselves) and 
 **Consequences (testable):**
 - One Expense has exactly one payer. A bill paid by two people (e.g. half card, half cash) is logged as two Expenses.
 - When entering custom amounts, the person logging only manually enters amounts for all but the last participant; the last participant's amount is auto-computed as the remainder, so entered amounts always sum exactly to the total (no manual-mismatch state is reachable).
-- If an even split does not divide the total evenly (e.g. ₹847 ÷ 3), the leftover smallest-currency-unit remainder is absorbed by the payer, not distributed across participants.
+- All amounts are stored and calculated in whole paise, and every split's shares add up exactly to the amount being split. Amounts are displayed in full, with paise shown when they aren't zero (₹282.33).
+- If an even split does not divide evenly (e.g. ₹847 ÷ 3), the leftover paise go to the payer's own share, not spread across participants. If the payer isn't one of the participants, they go to the first participant in list order.
 - If the entered amounts exceed the total, so that the auto-computed remainder would be negative, saving is blocked. A negative share is never shown or saved.
 
 #### FR-13: Per-person notes
@@ -247,13 +265,17 @@ The person logging manually enters each line item from a bill (name + amount).
 For each item, the person logging assigns one or more participants and splits that item's cost among them, evenly or via custom amounts.
 
 **Consequences (testable):**
-- Custom per-item splits follow the same auto-fill-last-participant, payer-absorbs-remainder and no-negative-remainder rules as FR-12.
+- Even per-item splits follow FR-12's leftover-paise rule. Custom per-item splits follow FR-12's auto-fill-last-participant and no-negative-remainder rules.
+- Every item must be assigned to at least one participant before the Expense can be saved.
 
 #### FR-16: Split tax and additional charges
 The person logging splits tax/additional charges across participants using one of: evenly, by Contribution (proportional to each participant's item subtotal), or custom amounts.
 
 **Consequences (testable):**
-- Same auto-fill-last-participant, payer-absorbs-remainder and no-negative-remainder rules as FR-12 apply here.
+- Even and By Contribution splits follow FR-12's leftover-paise rule. Custom splits follow FR-12's auto-fill-last-participant and no-negative-remainder rules.
+- Under By Contribution, a participant with no assigned items pays ₹0 of the charges. If no participant has any item subtotal, the By Contribution option is unavailable.
+- A **discount** can be entered in the same block, as a negative charge split by the same three methods. A participant's share can never go below ₹0.
+- An optional **Bill total** field takes the printed total. If items + charges − discount don't match it, an **Unaccounted ₹40** line appears (negative if the items exceed the bill). It must be split by any of the three methods, or the entries corrected, before saving. Without a Bill total, no check is made.
 
 ---
 
@@ -291,7 +313,7 @@ The real person claims a Stub in one of two ways. They can tap **"Use the app to
 A Stub is eligible for deletion only when **both** of the following are false: it has a non-zero Balance anywhere; it is a member of a persistent Group. If either is true, the Stub persists.
 
 **Consequences (testable):**
-- A Stub tied only to a single completed, settled standalone Event (not part of a Group) becomes eligible for deletion.
+- A Stub tied only to a single settled standalone Event (not part of a Group) becomes eligible for deletion. The cleanup option appears on the Stub's row in that Event.
 - A Stub that's a Group member persists indefinitely regardless of balance state.
 - An eligible Stub is offered to the Event or Group creator as a cleanup option. It is never deleted automatically or silently. Persistent Stubs show no delete option.
 
@@ -338,7 +360,7 @@ Either side of a Transfer can record that it was paid. The debtor taps **Mark as
 **Notes:** `[NOTE FOR PM]` No automatic payment verification exists in MVP — confirmed as the only viable option given the web-only scope (no native-app intent callback available) and the explicit stance against becoming a payment processor/aggregator. See addendum for the rejected alternatives. A two-step confirmation (both sides must confirm) was considered and is not in MVP (§6.2). One side's mark is enough, and the other side can undo it.
 
 #### FR-26: Creditor QR presentation
-In a settle-up view, a User who is owed money in a Transfer can open **Generate QR**: a presentation-friendly view of their own UPI QR for that exact amount, meant to be shown to the debtor to scan in person. Realizes UJ-1.
+In a settle-up view, a User who is owed money in a Transfer can open **Generate QR**: a presentation-friendly view of their own UPI QR for that exact amount, meant to be shown to the debtor to scan in person. Supports the settle-up views in UJ-2 and UJ-4.
 
 **Consequences (testable):**
 - The creditor's QR view has no per-app deep-link icons. It has a **Mark as received** control (FR-23), so the creditor can record the payment once the debtor has scanned and paid.
@@ -347,7 +369,7 @@ In a settle-up view, a User who is owed money in a Transfer can open **Generate 
 ---
 
 ### 4.8 Net Settlement Engine
-**Description:** Reduces a tangle of individual debts into the fewest transfers needed. Realizes UJ-1, UJ-4.
+**Description:** Reduces a tangle of individual debts into the fewest transfers needed. Realizes UJ-2, UJ-4, UJ-5.
 
 **Functional Requirements:**
 
@@ -368,7 +390,7 @@ Tapping **Settle up** on Group detail shows the fewest Transfers needed to bring
 - Group Transfers use the same row format, role-based actions and "Settled up" state as FR-24.
 - A Payment marked from the Group's settle-up counts once. No Event view can ask for the same money again.
 
-**Notes:** `[NOTE FOR PM]` Transfers are never saved. They are recalculated from current Balances each time a settle-up view opens, so new expenses and Payments are always reflected and there is never more than one list. When several minimal solutions exist, any one is acceptable, but the same Balances must always produce the same list, so it doesn't shuffle between views. This replaces the earlier "save Transfers when computed" decision (architecture memlog, 2026-08-10), which is no longer needed because Payments are recorded separately.
+**Notes:** `[NOTE FOR PM]` Transfers are never saved. They are recalculated from current Balances each time a settle-up view opens, so new expenses and Payments are always reflected and there is never more than one list. "Fewest" means: never more than one fewer Transfer than the number of people with a non-zero Balance; the exact minimum when up to 10 people have a non-zero Balance; and a close approximation above that, since the exact minimum gets expensive to compute for large groups. When several minimal solutions exist, any one is acceptable, but the same Balances must always produce the same list, so it doesn't shuffle between views. This replaces the earlier "save Transfers when computed" decision (architecture memlog, 2026-08-10), which is no longer needed because Payments are recorded separately.
 
 ## 5. Non-Goals (Explicit)
 
@@ -405,10 +427,18 @@ Tapping **Settle up** on Group detail shows the fewest Transfers needed to bring
 - **Partial payments** — Mark as Paid records the full amount of a Transfer.
 - **In-house payment processing** — never in scope; no RBI Payment Aggregator license needed since the app never holds or moves money.
 
+### 6.3 Quality floor
+Detail is in `EXPERIENCE.md`; these are the testable minimums.
+- Mobile-browser-first. Every flow, including guest settlement, works in a phone browser with no install. Desktop widths work unoptimized, without breaking.
+- Light and dark mode.
+- WCAG AA contrast, tap targets of at least 44px, visible focus states, and status never conveyed by colour alone.
+- No write action (save expense, mark paid, close) ever fails silently. Failures show an inline message with a retry.
+- Phone numbers and UPI IDs appear only where FR-3, FR-9, FR-21 and FR-22 allow.
+
 ## 7. Success Metrics
 
 **Primary**
-- **SM-1**: Ary's own friend groups use the app for at least 4 consecutive real shared expenses without reverting to plain UPI + WhatsApp for the split/settle handoff. Validates FR-8, FR-21, FR-24.
+- **SM-1**: Within 8 weeks of first use, Ary's own friend groups use the app for at least 4 consecutive real shared expenses without reverting to plain UPI + WhatsApp. A revert is any shared expense in that friend group that is split or settled outside the app. Validates FR-8, FR-21, FR-24, FR-25.
 
 **Secondary**
 - **SM-2**: At least one Guest Stub settlement completes end-to-end (link shared → paid → manually marked) — validates the no-install guest path actually works outside a controlled demo. Validates FR-17, FR-22.
@@ -422,24 +452,9 @@ Tapping **Settle up** on Group detail shows the fewest Transfers needed to bring
 
 **Assumptions index:**
 - `[ASSUMPTION]` FR-1: a managed OTP provider handles DLT compliance for Indian SMS. Confirm in architecture.
+- `[ASSUMPTION]` FR-23: friends mark payments honestly. There is no verification, and the safeguard is visibility (payment history, undo by either side).
 - `[ASSUMPTION]` FR-21: per-app UPI links with a pre-filled amount work for person-to-person payments from a mobile browser. Verify with the deep-link test before building the settlement screen.
 
-**2026-12-20 risk revision** (fixes the deep-link and SMS-cost high findings). FR-1 gains OTP abuse limits, a bot check, a daily spending cap, and a DLT assumption. FR-21 gains a deep-link assumption, a pre-build device test, and fallbacks that always ship (QR, copy UPI ID and amount, save QR image, no app icons on desktop).
-
-**2026-12-20 privacy revision** (fixes high finding H5, the phone-number search finding, and H6). The guest link is unguessable, scoped to one guest, always current, and can be replaced. Search suggests only people the user is already connected to, plus an exact full-number lookup with a masked result. Guest Stubs no longer carry phone numbers or get SMS invites. The real person claims a Stub through the guest link or a claim code, and a wrong claim can be undone. Changed: Glossary (Guest Stub), UJ-3, FR-9, FR-18 (rewritten), FR-19 (rewritten), FR-22, §6.1 and §6.2.
-
-**2026-12-20 payee revision** (fixes high finding H4). A User has at most one UPI ID. Guest Stubs can pay for Expenses and can have an optional UPI ID. Settlement screens handle a payee with no UPI ID, either by suggesting another way to pay or through an opt-in phone-number fallback. Creditors without a UPI ID are nudged on Home and in Generate QR. A guest who is owed sees that on their link. Changed: Glossary (User, Guest Stub), FR-3, FR-17, FR-21, FR-22, FR-26 and FR-27. One-tap payment to a phone number is not possible in a UPI link today. The deep-link spike will re-check it (§8 open items).
-
-**2026-12-20 permissions revision** (fixes high findings H1, H2, H3 and H7). Added FR-28 (roles and permissions) and FR-29 (delete an Expense). Expenses now have a **Paid by** field and show who last edited them. Either side of a Transfer can mark it paid or undo it, and each Event and Group keeps a payment history. The creator role passes on when a creator deletes their account. Changed: Glossary (Expense, Creator, Payment), UJ-3, FR-4, FR-7, FR-9, FR-11 to FR-17, FR-23, FR-26 and §6.2.
-
-**2026-12-20 ledger revision** (fixes the three critical validation findings). Payments are now their own records, and Balances are always calculated from expenses and Payments. Transfers are worked out live and never saved. Events inside a Group are settled only through the Group. Closing an Event only locks expenses. Changed: Glossary (new Payment, Balance and Settled entries), UJ-1, UJ-2, UJ-4, FR-10, FR-11, FR-20, FR-21, FR-23, FR-24, FR-25, FR-27, §6.1, §6.2 and SM-C1.
-
-**2026-12-13 consistency revision.** These changes bring the PRD in line with the final UX spine (`EXPERIENCE.md`) and the architecture memlog. Existing FR numbers are unchanged, so references elsewhere stay valid:
-- Added UJ-5 (standalone Split by People) and a Settle up step to UJ-4.
-- New FRs: FR-26 (Creditor QR presentation) and FR-27 (Home digest). FR-27 sits in §4.1 but is numbered last so existing numbers don't shift.
-- FR-24/FR-25 now specify that settle-up shows Transfers with role-based actions, that the Group computation runs on demand, and that Transfers are saved once computed. *(Saving was superseded by the 2026-12-20 ledger revision.)*
-- New consequences: account-deletion entry point (FR-7), phone-directory search (FR-9), optional close (FR-10), negative-remainder guard (FR-12/15/16), decline-merge path (FR-19), and no silent Stub deletion (FR-20).
-- Glossary: added Transfer and Home digest; recorded the closed/completed and "By Contribution" naming conventions.
-- Out of scope: added creditor-side acknowledgement and device contacts access.
+Revision history: see `.memlog.md` in this folder and the git log.
 
 The product name is still a working title.
