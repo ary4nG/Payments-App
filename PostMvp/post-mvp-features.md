@@ -13,7 +13,9 @@ Features and fixes deliberately deferred past the MVP, kept here so they aren't 
 
 **Mostly resolved in MVP (PRD ledger revision, 2026-12-20).** Payments are now fixed-amount records, so editing an Expense after someone has paid no longer corrupts anything. The difference shows up automatically in Balances (e.g. "Priya paid ₹500; the bill was corrected to ₹600, so she owes ₹100 more").
 
-**What's still deferred:** a warning at edit time when an affected participant has already paid, and a visible edit history showing who changed what and when. Without these, a participant may not notice why their Balance changed.
+**Also in MVP (permissions revision, 2026-12-20):** each Expense shows who last edited it and when.
+
+**What's still deferred:** a warning at edit time when an affected participant has already paid, and a full edit history (every change, not just the last one).
 
 ## 2. OCR itemized bill scanning
 
@@ -53,3 +55,7 @@ From the original brainstorm: would auto-mark a debt settled the moment payment 
 **Gap:** In MVP, balances cancel out only inside a Group. If A owes B ₹300 from one standalone Event and B owes A ₹300 from another, the app asks each to pay the other. The workaround is to put repeat splits in a Group, even a two-person one.
 
 **Proposed direction:** A per-person view that combines balances from every shared standalone Event and Group and suggests one net payment, similar to Splitwise's per-friend balance. It needs a rule for which scopes a cross-scope Payment counts against.
+
+## 10. Contact access (picker and sync)
+
+**Deferred from MVP (2026-12-20).** Two levels were considered. (a) A one-at-a-time "Pick from contacts" button using the browser's Contact Picker API. It is available only in Chrome on Android and Samsung Internet, not Safari/iOS, desktop or Firefox, and fills just the chosen number. (b) Full address-book sync to find which contacts are on the app. Browsers can't do this, so it needs a native app, and it means storing non-users' phone numbers, which is a consent problem under India's DPDP Act 2023. Revisit (a) any time as a small convenience, and (b) only with a native app and an explicit opt-in.
